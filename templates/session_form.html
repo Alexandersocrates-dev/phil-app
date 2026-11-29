@@ -179,7 +179,7 @@
 <div class="icon-badge" style="width:44px;height:44px;border-radius:14px;margin:0;flex-shrink:0;background:linear-gradient(135deg,var(--coral-light),var(--amber-light));">{{ icon_book(color='var(--coral-dark)') }}</div>
 <div>
 <h1 style="margin:0 0 2px;font-size:19px;">{{ enrolment.course_title }}</h1>
-<p class="muted" style="margin:0;font-size:14px;">{{ enrolment.forename }} {{ enrolment.surname }}{% if enrolment.course_module_number %} &middot; Course {{ enrolment.course_module_number }} of 20{% endif %}</p>
+<p class="muted" style="margin:0;font-size:14px;">{{ enrolment.forename }} {{ enrolment.surname }}{% if enrolment.course_module_number %} &middot; Course {{ enrolment.course_module_number }} of {{ courses_total() }}{% endif %}</p>
 </div>
 </div>
 

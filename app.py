@@ -3,7 +3,7 @@ Phil - main application.
 
 Real, running web app covering the Phase 1 MVP from Phil_Technical_Build_Spec.docx
 section 10: auth and roles, establishment/subscription setup with seat limits,
-the 20 courses, pupil enrolment, session recording with the mandatory
+the course catalogue, pupil enrolment, session recording with the mandatory
 safeguarding step and PDF export, progress tracking, automatic certificates,
 and the parent/carer view.
 
@@ -16,6 +16,7 @@ import os
 import re
 import secrets
 import sys
+import time
 
 import db
 import body_map
@@ -126,6 +127,35 @@ framework_jinja.filters["recall_label"] = recall_label
 framework_jinja.filters["mood_label"] = mood_label
 framework_jinja.filters["engagement_label"] = engagement_label
 framework_jinja.globals["sessions_total"] = SESSIONS_PER_COURSE
+
+
+# How long a counted catalogue size is reused before being looked up again.
+# Courses are added once or twice a year, so this is about not running a query
+# on every marketing page view rather than about freshness.
+_COURSE_COUNT_TTL = 300
+_course_count = {"n": None, "at": 0.0}
+
+
+def courses_total():
+    """How many courses a school can enrol a pupil onto.
+
+    Counted rather than written into the templates. "Twenty courses" was in six
+    of them, so the catalogue growing to twenty-one made every one of them wrong
+    at once, including the session page, which read "Course 21 of 20".
+    """
+    now = time.monotonic()
+    if _course_count["n"] is None or now - _course_count["at"] > _COURSE_COUNT_TTL:
+        conn = db.get_conn()
+        try:
+            _course_count["n"] = conn.execute(
+                "SELECT COUNT(*) FROM courses WHERE status='published'").fetchone()[0]
+        finally:
+            conn.close()
+        _course_count["at"] = now
+    return _course_count["n"]
+
+
+framework_jinja.globals["courses_total"] = courses_total
 
 
 def uk_date(value):
@@ -8707,7 +8737,7 @@ _LEGAL_DOC_META = {
         "The missing standard: structuring pastoral mentoring in English schools",
         "Why pastoral mentoring in English schools has grown without structured "
         "courses or a training standard, what Ofsted, the DfE and the EEF say "
-        "about it, and the evidence behind each of Phil's twenty courses."),
+        "about it, and the evidence behind Phil's courses."),
     "privacy-policy": (
         "Privacy policy",
         "How Phil handles personal data for schools, mentors, pupils and families."),

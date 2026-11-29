@@ -3,7 +3,12 @@
 {% block title %}Course library - Phil{% endblock %}
 {% block content %}
 <h1>Course library</h1>
-<p class="muted">Twenty five-week courses grounded in DfE, Ofsted and clinical guidance, browse before you enrol a pupil.</p>
+<p class="muted">{{ courses_total() }} five-week courses grounded in DfE, Ofsted and clinical guidance, browse before you enrol a pupil.</p>
+{# The catalogue grows on request. Body image and body confidence is here because a
+   partner primary school asked for it. #}
+<p class="muted">The catalogue grows with the schools using it. If your pupils need
+something that isn&rsquo;t here, ask &mdash; the newest course was written because a
+partner school asked for it.</p>
 
 <div class="field" style="margin-bottom:10px;">
 <label for="courseSearch" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Search courses</label>

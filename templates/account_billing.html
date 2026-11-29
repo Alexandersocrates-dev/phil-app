@@ -18,7 +18,7 @@
 
   {% else %}
     <div class="icon-badge icon-badge--teal">{{ icon_lock(color='var(--teal-darker)') }}</div>
-    <p class="muted">Phil is &pound;22 per month for one mentor seat: the full product, including sessions, all twenty courses, certificates and safeguarding-compliant records. Cancel any time, no minimum term.</p>
+    <p class="muted">Phil is &pound;22 per month for one mentor seat: the full product, including sessions, all {{ courses_total() }} courses, certificates and safeguarding-compliant records. Cancel any time, no minimum term.</p>
     {% if card_ready %}
       <a class="btn btn-primary btn-block" href="/account/billing/checkout">Subscribe &mdash; &pound;22/month</a>
       <a class="btn btn-secondary btn-block mt-4" href="/account/billing/checkout?plan=annual">Or pay yearly &mdash; &pound;220 (roughly 2 months free)</a>
