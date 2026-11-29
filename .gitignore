@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 data/phil.db
+data/phil.db-*
 data/pdfs/
 server*.log
 .DS_Store

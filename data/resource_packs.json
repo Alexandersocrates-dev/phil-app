@@ -5814,5 +5814,444 @@
       }
     ],
     "missing": []
+  },
+  "21": {
+    "title": "Body image and body confidence",
+    "items": [
+      {
+        "name": "Body job cards",
+        "tone": "green",
+        "body": "Pick any your body did this week. There is no right number and you do not have to explain.",
+        "cards": [
+          {
+            "cat": "What my body did",
+            "title": "Walked somewhere",
+            "art": "art-walk",
+            "text": "It got you here today.",
+            "note": "Legs, feet, balance, all unasked"
+          },
+          {
+            "cat": "What my body did",
+            "title": "Carried something",
+            "art": "art-job",
+            "text": "A bag, a chair, a little brother."
+          },
+          {
+            "cat": "What my body did",
+            "title": "Hugged someone",
+            "art": "art-hand-heart",
+            "text": "Or was hugged."
+          },
+          {
+            "cat": "What my body did",
+            "title": "Slept",
+            "art": "art-rest",
+            "text": "It repaired itself while you did nothing at all."
+          },
+          {
+            "cat": "What my body did",
+            "title": "Tasted something good",
+            "art": "art-cake",
+            "text": "Toast counts."
+          },
+          {
+            "cat": "What my body did",
+            "title": "Heard a song",
+            "art": "art-noise",
+            "text": "And knew the next line before it came."
+          },
+          {
+            "cat": "What my body did",
+            "title": "Laughed",
+            "art": "art-laughter",
+            "text": "Your whole body joins in with that one."
+          },
+          {
+            "cat": "What my body did",
+            "title": "Healed",
+            "art": "art-sprout",
+            "text": "A cut or a bruise closed up without being told to."
+          },
+          {
+            "cat": "What my body did",
+            "title": "Breathed",
+            "art": "art-lungs",
+            "text": "About twenty thousand times since yesterday.",
+            "note": "Nobody has to remember to"
+          },
+          {
+            "cat": "What my body did",
+            "title": "Noticed everything at once",
+            "art": "art-five-senses",
+            "text": "Sound, light, temperature, where your feet are."
+          }
+        ]
+      },
+      {
+        "name": "What my body did this week sheet",
+        "body": "One a day is plenty. Nothing here is about how anything looked.",
+        "table": {
+          "headers": [
+            "Day",
+            "What my body did for me"
+          ],
+          "rows": [
+            [
+              "Monday",
+              ""
+            ],
+            [
+              "Tuesday",
+              ""
+            ],
+            [
+              "Wednesday",
+              ""
+            ],
+            [
+              "Thursday",
+              ""
+            ],
+            [
+              "Friday",
+              ""
+            ],
+            [
+              "The weekend",
+              ""
+            ]
+          ]
+        }
+      },
+      {
+        "name": "All sorts of bodies cards",
+        "tone": "teal",
+        "body": "Ways bodies differ from one another. Ordinary, expected, and mostly outside anyone's control.",
+        "cards": [
+          {
+            "cat": "Ways bodies differ",
+            "title": "Height",
+            "art": "art-rise",
+            "text": "Taller, shorter, and changing either way."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Build",
+            "art": "art-stand",
+            "text": "Wider, narrower, longer in the leg."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Skin",
+            "art": "art-texture",
+            "text": "Colour, freckles, marks, scars."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Hair",
+            "art": "art-sprout",
+            "text": "Thick, fine, curled, none."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "How fast you grow",
+            "art": "art-clock",
+            "text": "Early, late, all at once, slowly.",
+            "note": "No order anyone is meant to follow"
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Getting about",
+            "art": "art-move-seat",
+            "text": "A wheelchair, a stick, crutches, nothing at all."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Hearing",
+            "art": "art-listen",
+            "text": "A hearing aid, signing, or quiet."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Seeing",
+            "art": "art-five-senses",
+            "text": "Glasses, or good light, or neither."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Strength",
+            "art": "art-job",
+            "text": "What you can lift, and for how long."
+          },
+          {
+            "cat": "Ways bodies differ",
+            "title": "Speed",
+            "art": "art-walk",
+            "text": "Fast over a short way, or steady over a long one."
+          }
+        ]
+      },
+      {
+        "name": "Bodies differ briefing card",
+        "tone": "blue",
+        "body": "For you, before the session. Three things that decide how this one goes.",
+        "cards": [
+          {
+            "cat": "Briefing",
+            "title": "Say it like shoe sizes",
+            "art": "art-level",
+            "text": "Flat and factual. Difference is the normal state, not something to be brave about."
+          },
+          {
+            "cat": "Briefing",
+            "title": "Avoid 'every body is beautiful'",
+            "art": "art-stop",
+            "text": "It sounds kind and it puts the pupil straight back to wondering whether theirs is.",
+            "note": "The question the course is stepping away from"
+          },
+          {
+            "cat": "Briefing",
+            "title": "Redirect ranking, don't argue it",
+            "art": "art-compare",
+            "text": "'Bodies are for doing things, not for ranking.' Say it once and move on rather than debating."
+          }
+        ],
+        "source": "Understanding Society data reported by The Children's Society: 15.1% of children aged 10 to 15 were unhappy with their appearance in 2022/23, 21.2% of girls and 9.3% of boys."
+      },
+      {
+        "name": "Changing over time cards",
+        "tone": "amber",
+        "body": "What a body can do at each point that it could not do before.",
+        "cards": [
+          {
+            "cat": "Changing",
+            "title": "Baby's feet",
+            "art": "art-sprout",
+            "text": "They could not hold you up. Now they carry you all day."
+          },
+          {
+            "cat": "Changing",
+            "title": "Losing teeth",
+            "art": "art-plan-change",
+            "text": "Falling out on purpose, so bigger ones fit."
+          },
+          {
+            "cat": "Changing",
+            "title": "Getting taller",
+            "art": "art-rise",
+            "text": "Sleeves and trousers give it away first."
+          },
+          {
+            "cat": "Changing",
+            "title": "Voice changing",
+            "art": "art-noise",
+            "text": "At its own time, not on a timetable."
+          },
+          {
+            "cat": "Changing",
+            "title": "Getting stronger",
+            "art": "art-job",
+            "text": "The bag that was heavy last year."
+          },
+          {
+            "cat": "Changing",
+            "title": "Hair changing",
+            "art": "art-texture",
+            "text": "Colour and thickness, all the way through life."
+          },
+          {
+            "cat": "Changing",
+            "title": "Older hands",
+            "art": "art-hourglass",
+            "text": "They have done decades of work to look like that."
+          },
+          {
+            "cat": "Changing",
+            "title": "Everyone on a different clock",
+            "art": "art-clock",
+            "text": "Earlier or later than your friends means nothing at all.",
+            "note": "The one to come back to"
+          }
+        ]
+      },
+      {
+        "name": "Then and now sheet",
+        "body": "Fill the right-hand side in their words, not yours.",
+        "table": {
+          "headers": [
+            "Then and now",
+            "What they said"
+          ],
+          "rows": [
+            [
+              "When I was five I could...",
+              ""
+            ],
+            [
+              "Now my body can...",
+              ""
+            ],
+            [
+              "The thing that got easiest...",
+              ""
+            ],
+            [
+              "In two years I think I'll be able to...",
+              ""
+            ]
+          ]
+        }
+      },
+      {
+        "name": "What pictures don't show cards",
+        "tone": "pink",
+        "body": "Things done to a picture before anybody sees it. Which have you seen?",
+        "cards": [
+          {
+            "cat": "Before you see it",
+            "title": "A filter",
+            "art": "art-phone-off",
+            "text": "One tap, a different face."
+          },
+          {
+            "cat": "Before you see it",
+            "title": "Smoothing",
+            "art": "art-texture",
+            "text": "Skin with the texture taken out of it."
+          },
+          {
+            "cat": "Before you see it",
+            "title": "Lighting",
+            "art": "art-boost",
+            "text": "The same person looks different by a window."
+          },
+          {
+            "cat": "Before you see it",
+            "title": "The angle",
+            "art": "art-watch",
+            "text": "Held high, held low, nothing else changed."
+          },
+          {
+            "cat": "Before you see it",
+            "title": "Forty taken, one kept",
+            "art": "art-redo",
+            "text": "You are seeing the best of forty tries."
+          },
+          {
+            "cat": "Before you see it",
+            "title": "Cropped out",
+            "art": "art-hide",
+            "text": "The mess, the other people, the ordinary room."
+          },
+          {
+            "cat": "Before you see it",
+            "title": "Somebody's job",
+            "art": "art-money-strings",
+            "text": "They are at work. The picture is the product.",
+            "note": "Paid to make it look effortless"
+          },
+          {
+            "cat": "Before you see it",
+            "title": "The app feeds you more",
+            "art": "art-compare",
+            "text": "Stop on something once and it fills up with it.",
+            "note": "A selection starts to look like everybody"
+          }
+        ]
+      },
+      {
+        "name": "Reading a picture briefing card",
+        "tone": "blue",
+        "body": "For you, before the session.",
+        "cards": [
+          {
+            "cat": "Briefing",
+            "title": "Let them teach you",
+            "art": "art-talk",
+            "text": "Most pupils know the editing better than you do, and explaining it does the work of the session."
+          },
+          {
+            "cat": "Briefing",
+            "title": "Keep it off their own account",
+            "art": "art-shield",
+            "text": "Critique what they consume, never how they look in their own pictures."
+          },
+          {
+            "cat": "Briefing",
+            "title": "Primary pupils have still seen it",
+            "art": "art-person-pin",
+            "text": "Over a parent's or sibling's shoulder. Keep examples to pictures, not platforms."
+          }
+        ]
+      },
+      {
+        "name": "Things people say cards",
+        "tone": "coral",
+        "body": "Sort these into the ones that keep the subject on looks and the ones that move it on. Kind ones can still be the first kind.",
+        "cards": [
+          {
+            "cat": "Keeps it on looks",
+            "title": "You look nice today",
+            "art": "art-talk",
+            "text": "Meant well. Still about looks, and still means someone was judging."
+          },
+          {
+            "cat": "Keeps it on looks",
+            "title": "I wish I looked like her",
+            "art": "art-low-conf",
+            "text": "Said out loud, it teaches whoever hears it to measure themselves too."
+          },
+          {
+            "cat": "Keeps it on looks",
+            "title": "Have you done something different?",
+            "art": "art-compare",
+            "text": "Harmless once. It tells you someone is keeping track."
+          },
+          {
+            "cat": "Keeps it on looks",
+            "title": "You've got your dad's nose",
+            "art": "art-person-pin",
+            "text": "People say it about children constantly, and children remember it."
+          },
+          {
+            "cat": "Moves it on",
+            "title": "I like what you made",
+            "art": "art-award",
+            "text": "About a thing they did, which they chose."
+          },
+          {
+            "cat": "Moves it on",
+            "title": "That was a good question",
+            "art": "art-question",
+            "text": "Notices thinking, not appearance."
+          },
+          {
+            "cat": "Moves it on",
+            "title": "You were quick today",
+            "art": "art-walk",
+            "text": "About what the body did."
+          },
+          {
+            "cat": "Moves it on",
+            "title": "You always know what to say",
+            "art": "art-nod",
+            "text": "About them, and nothing to do with a mirror."
+          }
+        ]
+      },
+      {
+        "name": "Kind words sheet",
+        "body": "Written down is enough. Saying it out loud can wait.",
+        "form": {
+          "fields": [
+            "If a friend said that about themselves, I would tell them…",
+            "If somebody comments on how I look, I could say…",
+            "One thing my body did for me this week…",
+            "The adult I would tell if it got heavy…"
+          ]
+        }
+      }
+    ],
+    "missing": []
   }
 }

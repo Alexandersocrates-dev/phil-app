@@ -2828,5 +2828,146 @@ module.exports = [
         "staff_only": true
       }
     ]
+  },
+  {
+    "num": 21,
+    "shortName": "Body image and body confidence",
+    "title": "Body image and body confidence",
+    "filename": "21-body-image-and-body-confidence.docx",
+    "signs": [
+      "Frequent remarks about their own appearance, or comparing themselves aloud with other children",
+      "Hanging back from anything where they will be seen — PE, swimming, performing, photographs, answering in front of the class",
+      "Low mood or irritability after time on a phone or tablet",
+      "Being commented on or teased by others about how they look",
+      "Describing parts of themselves as the reason something went wrong"
+    ],
+    "aims": [
+      "Build a picture of the body as something a pupil does things with, rather than something that is looked at",
+      "Treat differences between bodies as ordinary and expected rather than as a ranking",
+      "Recognise that pictures on a screen are chosen, edited and made",
+      "Reduce appearance comments, both the ones a pupil receives and the ones they make",
+      "Leave the pupil with kinder words for themselves and an adult they would tell"
+    ],
+    "approachNote": "The course never asks a pupil to assess their own appearance. Exercises inviting children to list what they like or dislike about how they look are common and well meant, but they point attention back at the body as something to be judged, which is the habit this course is trying to interrupt. It builds instead on the two approaches with the best evidence behind them at this age: appreciating what a body does rather than how it looks, and learning to read pictures on screens as made things. The need is not marginal. Understanding Society data reported by The Children's Society show 15.1% of children aged 10 to 15 were unhappy with their appearance in 2022/23, 21.2% of girls against 9.3% of boys, and appearance has been the aspect of life children are most commonly unhappy with in almost every wave of that survey since 2009/10. The statutory RSHE guidance published in July 2025, which schools were to have adopted by September 2026, mentions body image once, under online wellbeing in the secondary content, and not at all in the primary content, so for a younger pupil a targeted course is often the only place the subject is met at all. Written to be delivered from upper primary through to Year 8, with a note in every session on pitching it younger or older. It is not a treatment for an eating disorder or for body dysmorphic disorder and must not be used as one: a pupil who discloses anything in that territory needs the school's designated safeguarding lead and a clinical referral, not the next session.",
+    "relatedModule": "Online safety, cyberbullying and digital wellbeing (Module 15) or Peer conflict and bullying (Module 4)",
+    "weeks": [
+      {
+        "title": "All the things my body does",
+        "objective": "Pupil can name at least three things their body did for them this week, without reference to how it looks.",
+        "checkin": "1. Say what the course is about in one line: what bodies do, not what they look like.\n2. Say what happens to what they tell you. You keep notes, the summary at the end goes to the staff they agree to, and if something worries you about their safety you have to pass it on — and you would tell them who to. They can stop at any point.\n3. Ask what their body already did today before they got here. Walked, carried, ate, laughed, talked.\n4. Do not ask how they feel about their body, this week or any week.",
+        "input": "1. Say that a body is mostly a thing you do things with, and only sometimes a thing anyone looks at.\n2. Give two of your own. Your legs got you up the stairs, your hands carried a bag.\n3. Say nothing about how bodies look. If the pupil raises it, let it pass and come back to what the body did.\n4. Say they will sort some cards in a moment and there are no wrong answers.",
+        "activity": "1. Lay out the body job cards face up: running, hugging, sleeping, carrying, tasting, hearing a song, healing a cut.\n2. Ask them to pick any their body did this week.\n3. For one they pick, ask when that was, and let them tell it.\n4. Add anything missing on a blank card, in their words.",
+        "reflect": "1. Ask which one they would miss most if it stopped.\n2. Say there is nothing to do this week except notice one thing their body did each day.",
+        "lookfor": "Younger pupils name very concrete things and that is the point, so do not push for reflection. If a pupil turns the talk to how they look, let it pass once and redirect: the course reaches that in session four, and arguing with them now teaches them it is the interesting subject.",
+        "resources": [
+          "Body job cards",
+          "What my body did this week sheet"
+        ],
+        "home": "Notice out loud one thing their body did well this week — ran fast, carried the shopping, slept properly. Say nothing about how they look, including compliments.",
+        "timing": {
+          "checkin": 5,
+          "input": 10,
+          "activity": 20,
+          "reflect": 5,
+          "home": 5
+        }
+      },
+      {
+        "title": "Bodies are all different",
+        "objective": "Pupil can give three ways bodies differ from one another and say that this is ordinary.",
+        "checkin": "1. Ask whether they noticed anything their body did this week.\n2. Keep it to half a minute if they have nothing. This is a habit being built, not a test.\n3. Say today is about how much bodies vary.",
+        "input": "1. Say bodies differ in dozens of ways: height, build, skin, hair, freckles, teeth, how fast they grow, what they can do.\n2. Say it the way you would say shoe sizes differ. Ordinary, expected, not very interesting.\n3. Do not say every body is beautiful. It invites the question of whether theirs is, which is the question this course is stepping away from.\n4. Say difference is the normal state, and everyone matching would be the strange one.",
+        "activity": "1. Lay out the all sorts of bodies cards. Each one names a way bodies differ.\n2. Take them one at a time and ask who they know that fits. No names needed.\n3. Keep every answer about doing rather than looking. If one gets ranked as better, say bodies are for doing things and not for ranking, then move on.\n4. Ask what would be harder if everybody were identical.",
+        "reflect": "1. Ask how many different bodies they think they will pass on the way home.\n2. Nothing to do this week.",
+        "lookfor": "Pupils sometimes test whether you will agree that a particular body is better. Do not take it in either direction, neither agreeing nor correcting hard. 'Bodies are for doing things, not for ranking' is enough, and can be repeated. Keep to visible, neutral differences with younger pupils; with older ones you can let it reach how much of the variation is simply outside anyone's control.",
+        "resources": [
+          "All sorts of bodies cards",
+          "Bodies differ briefing card"
+        ],
+        "home": "If appearance comes up at home, steer it to what people do rather than how they look, including about people on television.",
+        "timing": {
+          "checkin": 5,
+          "input": 10,
+          "activity": 20,
+          "reflect": 5,
+          "home": 5
+        }
+      },
+      {
+        "title": "Bodies change",
+        "objective": "Pupil can say that bodies grow and change at different times and speeds, and that there is no schedule to be behind.",
+        "checkin": "1. Ask whether they noticed anyone different on the way home last week.\n2. Say today is about bodies changing.",
+        "input": "1. Say every body changes the whole time: teeth, feet, height, strength, voice.\n2. Say the part that matters. They change at different times for different people, and there is no order anyone is meant to follow.\n3. Say that growing earlier or later than friends tells you nothing about anything.\n4. Stay off the detail of puberty. If the pupil raises it, answer plainly and briefly, then tell them who teaches it properly at their school.",
+        "activity": "1. Lay out the changing over time cards: a baby's feet, a child losing teeth, a growth chart, an older person's hands.\n2. Ask what that body could do at each point that it could not do before.\n3. Ask what their own body can do now that it could not at five.\n4. Write the answers on the then and now sheet, in their words.",
+        "reflect": "1. Ask what they think their body will be able to do in two years that it cannot now.\n2. Nothing to do this week.",
+        "lookfor": "The phrase to listen for is 'everyone else has'. It is the comparison at the centre of this session and it is worth slowing down on. Puberty belongs to the school's RSHE teaching and not to this session: know who delivers it and say so rather than improvising. With a Year 7 or 8 pupil this session can carry more weight on growing at a different rate from their friends.",
+        "resources": [
+          "Changing over time cards",
+          "Then and now sheet"
+        ],
+        "home": "Avoid comparing their growth with a sibling's or a friend's, even lightly.",
+        "timing": {
+          "checkin": 5,
+          "input": 10,
+          "activity": 20,
+          "reflect": 5,
+          "home": 5
+        }
+      },
+      {
+        "title": "What pictures don't show",
+        "objective": "Pupil can name two ways a picture on a screen might not match the person in it.",
+        "checkin": "1. Ask what they can do now that they could not at five, if last week stuck.\n2. Say today is about pictures.",
+        "input": "1. Say most pictures on a screen have been chosen out of many, and most have been changed.\n2. Name the changes plainly: filters, smoothing, editing, lighting, angle, and taking forty to keep one.\n3. Say that people who post for a living are at work, and the picture is the product.\n4. Say the apps show you more of whatever you stop on, so a selection starts to look like everybody.",
+        "activity": "1. Lay out the what pictures don't show cards. Each one names something done to a picture before anybody sees it.\n2. Ask which they have seen or used. Let them tell you; most know this better than you do.\n3. Take any picture to hand and count how many of the cards could have been used on it.\n4. Ask what they would have to do to make a picture of their own day look perfect, and count those steps too.",
+        "reflect": "1. Ask whether there is an account that makes them feel worse after looking at it. They do not have to name it.\n2. Say they can unfollow or mute it. That is the week's one thing, and only if they want to.",
+        "lookfor": "Primary pupils may not be on social media themselves but will have seen plenty over a parent's or a sibling's shoulder, so keep the examples to pictures rather than platforms. Older pupils often know the editing better than you do, and letting them teach you does the work for you. If a pupil describes being sent or shown something that upset them, that leaves this course and goes to your safeguarding lead.",
+        "resources": [
+          "What pictures don't show cards",
+          "Reading a picture briefing card"
+        ],
+        "home": "Watch something together and notice out loud when an image has obviously been made rather than taken.",
+        "timing": {
+          "checkin": 5,
+          "input": 10,
+          "activity": 20,
+          "reflect": 5,
+          "home": 5
+        }
+      },
+      {
+        "title": "Kind words, out loud and inside",
+        "objective": "Pupil can say one thing they would say to a friend who was down on their looks, and one thing they will say to themselves.",
+        "checkin": "1. Ask whether they unfollowed or muted anything. No pressure if not.\n2. Say this is the last session with them, and what it is about.",
+        "input": "1. Say appearance comments are a habit people fall into, kind ones included, and all of them keep the subject on looks.\n2. Say what helps instead: saying what somebody did, chose, made or said.\n3. Say the same goes for what they say to themselves, and that most people are harder on themselves than on anyone else.\n4. Say that if somebody comments on their body, they do not owe them an answer.",
+        "activity": "1. Lay out the things people say cards and sort them into keeps the subject on looks and moves it on.\n2. Ask them to write one reply they could give if somebody comments on how they look. Short is better.\n3. On the kind words sheet, ask them to write what they would say to a friend who said that about themselves.\n4. Ask whether they could say it to themselves. If not, leave it — writing it down is what carries.",
+        "reflect": "1. Ask what they are taking away, and take whatever they say.\n2. Agree one adult they would tell if it got heavy.",
+        "lookfor": "Moving from what they would say to a friend to what they would say to themselves is the hardest step in the course, and some pupils will not take it on the day. Do not push it. Make sure the adult they name is one who is actually around, and tell that adult.",
+        "resources": [
+          "Things people say cards",
+          "Kind words sheet"
+        ],
+        "home": "Praise what they did rather than how they look, for a fortnight, and notice how often appearance comments come up once you are listening for them.",
+        "timing": {
+          "checkin": 5,
+          "input": 10,
+          "activity": 20,
+          "reflect": 5,
+          "home": 5
+        }
+      },
+      {
+        "title": "Course summary and next steps",
+        "objective": "The mentor has a one-page record of why the pupil was referred, what the course did, and what happens next.",
+        "checkin": "1. Twenty minutes on your own, after the course. Read their sheets below first.\n2. Why this pupil was referred, and what was happening at the time.\n3. Then where they were when the course started, in their own words.",
+        "input": "1. What this pupil finds hard, and the first thing a teacher would notice.\n2. Use their words from their own sheets, not yours.\n3. Be specific. Not 'low confidence', but 'will not take her coat off in PE'.",
+        "activity": "1. What actually worked, in enough detail for another teacher to copy it.\n2. Say when and where it works, not just what it is.\n3. Not 'build his confidence', but 'when he hangs back from the front of the class, give him the job of handing out rather than the choice of volunteering'.",
+        "reflect": "1. What to do if it happens anyway, including what not to do and who to call.\n2. Assume the reader has five minutes and has never met this pupil.",
+        "lookfor": "A plan that is short, specific and owned by somebody. Vague plans and long plans both get ignored. Include the one thing staff should stop doing, which on this course is usually commenting on how pupils look, compliments included.",
+        "resources": [],
+        "home": "1. Two or three lines on what the course did: what changed, what did not, and whether it met what they were referred for.\n2. Then who is doing what, and by when. Name people, not job titles.\n3. Agree it with your line manager, then share it with the pupil's class teachers and whoever leads on pastoral support. Bring it to the follow-up chat.",
+        "staff_only": true
+      }
+    ]
   }
 ];
