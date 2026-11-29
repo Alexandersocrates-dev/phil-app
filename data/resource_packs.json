@@ -6187,52 +6187,52 @@
       {
         "name": "Things people say cards",
         "tone": "coral",
-        "body": "Sort these into the ones that keep the subject on looks and the ones that move it on. Kind ones can still be the first kind.",
+        "body": "Two piles: the ones about how somebody looks, and the ones that notice something else about them. Count how many of the first pile are meant kindly.",
         "cards": [
           {
-            "cat": "Keeps it on looks",
+            "cat": "About someone's looks",
             "title": "You look nice today",
             "art": "art-talk",
             "text": "Meant well. Still about looks, and still means someone was judging."
           },
           {
-            "cat": "Keeps it on looks",
+            "cat": "About someone's looks",
             "title": "I wish I looked like her",
             "art": "art-low-conf",
             "text": "Said out loud, it teaches whoever hears it to measure themselves too."
           },
           {
-            "cat": "Keeps it on looks",
+            "cat": "About someone's looks",
             "title": "Have you done something different?",
             "art": "art-compare",
             "text": "Harmless once. It tells you someone is keeping track."
           },
           {
-            "cat": "Keeps it on looks",
+            "cat": "About someone's looks",
             "title": "You've got your dad's nose",
             "art": "art-person-pin",
             "text": "People say it about children constantly, and children remember it."
           },
           {
-            "cat": "Moves it on",
+            "cat": "About something else",
             "title": "I like what you made",
             "art": "art-award",
             "text": "About a thing they did, which they chose."
           },
           {
-            "cat": "Moves it on",
+            "cat": "About something else",
             "title": "That was a good question",
             "art": "art-question",
             "text": "Notices thinking, not appearance."
           },
           {
-            "cat": "Moves it on",
+            "cat": "About something else",
             "title": "You were quick today",
             "art": "art-walk",
             "text": "About what the body did."
           },
           {
-            "cat": "Moves it on",
+            "cat": "About something else",
             "title": "You always know what to say",
             "art": "art-nod",
             "text": "About them, and nothing to do with a mirror."
