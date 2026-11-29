@@ -72,6 +72,45 @@
     {{ e.end_note }}
   </p>
   {% endif %}
+  {# Why this course was started. Asked at enrolment and, until now, never
+     seen again by anyone — including the mentor who answered it. Only the
+     yeses are stated: "not following a suspension" is the ordinary case and
+     would be noise on every other course. #}
+  {% set ctx_known = e.after_suspension or e.alternative_provision %}
+  {% if e.after_suspension == 'yes' or e.alternative_provision == 'yes' %}
+  <p class="ctx-line">
+    {% if e.after_suspension == 'yes' %}Following a fixed-term suspension{% endif %}
+    {%- if e.after_suspension == 'yes' and e.alternative_provision == 'yes' %} &middot; {% endif -%}
+    {% if e.alternative_provision == 'yes' %}Part of alternative provision{% endif %}
+  </p>
+  {% elif not ctx_known %}
+  <p class="ctx-line ctx-line--muted">Why this course was started wasn&rsquo;t recorded.</p>
+  {% endif %}
+  {# Editable, because circumstances change over a course and the answer feeds
+     the impact report. #}
+  <details class="ctx-edit">
+    <summary>Change why this course was started</summary>
+    <form method="post" action="/mentor/enrolment/{{ e.id }}/context" class="ctx-form">
+      <div class="field">
+        <label for="as-{{ e.id }}">Following a fixed-term suspension?</label>
+        <select id="as-{{ e.id }}" name="after_suspension">
+          <option value="" {% if not e.after_suspension %}selected{% endif %}>Not recorded</option>
+          <option value="yes" {% if e.after_suspension == 'yes' %}selected{% endif %}>Yes</option>
+          <option value="no" {% if e.after_suspension == 'no' %}selected{% endif %}>No</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ap-{{ e.id }}">Part of alternative provision support?</label>
+        <select id="ap-{{ e.id }}" name="alternative_provision">
+          <option value="" {% if not e.alternative_provision %}selected{% endif %}>Not recorded</option>
+          <option value="yes" {% if e.alternative_provision == 'yes' %}selected{% endif %}>Yes</option>
+          <option value="no" {% if e.alternative_provision == 'no' %}selected{% endif %}>No</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+    </form>
+  </details>
+
   {# A follow-up booked at completion has to be visible here, or it's a date
      nobody ever sees again. Overdue is called out; a done one stays as a record
      that the conversation happened. #}
@@ -254,6 +293,11 @@
   font-size:12.5px;padding:8px 10px;border:1.4px solid var(--border);border-radius:8px;
   background:#fff;margin:0 0 8px;}
 .record-goal{display:block; font-size:12px; color:var(--muted); margin-top:4px; line-height:1.4;}
+.ctx-line{font-size:13px; color:var(--ink); margin:0 0 8px; font-weight:600;}
+.ctx-line--muted{color:var(--muted); font-weight:400;}
+.ctx-edit{margin:0 0 12px;}
+.ctx-edit > summary{font-size:12px; color:var(--muted); cursor:pointer;}
+.ctx-form{margin-top:8px; max-width:420px;}
 .pupil-records td{vertical-align:top;}
 /* A recorded follow-up sits under the course it followed, not in the session
    table: it isn't a session, and it happened after the course ended. */

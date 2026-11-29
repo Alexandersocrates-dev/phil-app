@@ -5128,6 +5128,19 @@ def impact_figures(conn, establishment_id, date_from=None, date_to=None):
                   SUM(CASE WHEN e.status='completed' THEN 1 ELSE 0 END) AS completed,
                   SUM(CASE WHEN e.status='active' THEN 1 ELSE 0 END) AS active,
                   SUM(CASE WHEN e.status='withdrawn' THEN 1 ELSE 0 END) AS withdrawn,
+                  -- Why the course was started. Counted here rather than in a
+                  -- query of their own because they share this one's period
+                  -- filter, so the totals can't drift apart. Unrecorded is
+                  -- counted too: a question a mentor skipped is not a no, and a
+                  -- report that treats it as one understates both figures.
+                  SUM(CASE WHEN e.after_suspension='yes' THEN 1 ELSE 0 END)
+                    AS after_suspension,
+                  SUM(CASE WHEN COALESCE(e.after_suspension,'')='' THEN 1 ELSE 0 END)
+                    AS after_suspension_unrecorded,
+                  SUM(CASE WHEN e.alternative_provision='yes' THEN 1 ELSE 0 END)
+                    AS alternative_provision,
+                  SUM(CASE WHEN COALESCE(e.alternative_provision,'')='' THEN 1 ELSE 0 END)
+                    AS alternative_provision_unrecorded,
                   COUNT(DISTINCT e.pupil_id) AS pupils
            FROM enrolments e JOIN pupils p ON p.id = e.pupil_id
            WHERE p.establishment_id = ?""" + enrol_filter,
@@ -7969,6 +7982,43 @@ def course_wrap_up(request):
                       f"Course closed and {pupil_name}'s certificate issued.", "ok")
 
 
+@router.post("/mentor/enrolment/<enrolment_id>/context")
+def update_enrolment_context(request):
+    """Corrects why a course was started.
+
+    A mentor often learns the reason after the fact: a referral written up as
+    "behaviour" turns out to have followed a suspension, or the pupil moves into
+    alternative provision mid-course. Asked once at enrolment and never
+    editable, a wrong answer would stay wrong for the life of the course and
+    feed the impact report that way."""
+    user, err = require(request, roles=["mentor", "admin"])
+    if err:
+        return err
+    enrolment_id = request.params["enrolment_id"]
+    conn = db.get_conn()
+    try:
+        if not may_access_enrolment(conn, enrolment_id, user):
+            return Response("Not authorised for this area.", status="403 Forbidden")
+        row = conn.execute("SELECT pupil_id FROM enrolments WHERE id=?",
+                           (enrolment_id,)).fetchone()
+        if not row:
+            return Response("Not found", status="404 Not Found")
+        after = enrolment_context_value(request.field("after_suspension", ""))
+        alternative = enrolment_context_value(
+            request.field("alternative_provision", ""))
+        conn.execute(
+            """UPDATE enrolments SET after_suspension=?, alternative_provision=?
+               WHERE id=?""", (after, alternative, enrolment_id))
+        db.log_action(conn, user["id"], "enrolment_context_updated", "enrolment",
+                      enrolment_id, f"suspension={after}, ap={alternative}")
+        conn.commit()
+        pupil_id = row["pupil_id"]
+    finally:
+        conn.close()
+    return with_flash(f"/mentor/pupils/{pupil_id}",
+                      "Updated why this course was started.", "ok")
+
+
 @router.get("/mentor/enrolment/<enrolment_id>/end-early")
 def end_course_early_form(request):
     """The screen for closing a course that is not going to be finished."""
@@ -8477,6 +8527,8 @@ def pupil_report_download(request):
         year, y_from, y_to, _ = chosen_year(request, conn, pupil["establishment_id"])
         rows = conn.execute(
             """SELECT en.id, en.start_date, en.status, en.current_week,
+                      en.after_suspension, en.alternative_provision,
+                      en.end_reason, en.end_note,
                       c.title, u.name AS mentor_name,
                       (SELECT COUNT(*) FROM session_records WHERE enrolment_id = en.id)
                         AS sessions_recorded,

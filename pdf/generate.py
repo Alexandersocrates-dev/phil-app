@@ -23,6 +23,13 @@ FOLLOWUP_MIN_FOR_SHARE = 5
 # Kept for records written before recall replaced it: those still hold a mood
 # rating, and a report should show what was actually recorded at the time.
 MOOD_LABELS = {1: "very low", 2: "low", 3: "mixed", 4: "settled", 5: "bright"}
+# Why a course stopped before its last session, in the words the report uses.
+_END_EARLY_WORDS = {
+    "refused": "the pupil persistently refused to engage",
+    "left": "the pupil left the school",
+    "moved": "moved to a different form of support",
+    "other": "another reason",
+}
 RECALL_LABELS = {1: "nothing came back", 2: "needed reminding",
                  3: "recalled it when asked", 4: "recalled it unprompted",
                  5: "used it without being asked"}
@@ -876,6 +883,21 @@ def impact_report_pdf(establishment_id, establishment_name, f):
     rate = f"{round(completed / enrolments * 100)}%" if enrolments else "\u2014"
     stat("courses completed", completed,
          f"{rate} of enrolments, with {f.get('active') or 0} still running")
+
+    # Why courses were started. Printed only where somebody has been answering
+    # the question, so a school that never fills it in gets a shorter report
+    # rather than two zeroes it has to explain. Unrecorded is shown rather than
+    # folded into the no's, which would understate both numbers.
+    for key, label in (("after_suspension", "courses started after a suspension"),
+                       ("alternative_provision",
+                        "courses part of alternative provision")):
+        unrecorded = f.get(f"{key}_unrecorded") or 0
+        if enrolments and unrecorded >= enrolments:
+            continue
+        note = f"of {enrolments} enrolment{'' if enrolments == 1 else 's'}"
+        if unrecorded:
+            note += f" \u00b7 {unrecorded} not recorded"
+        stat(label, f.get(key) or 0, note)
     y -= 2 * mm
 
     y = _doc_section(c, x, y, "Change", max_width)
@@ -1045,12 +1067,35 @@ def pupil_report_pdf(pupil_id, pupil_name, establishment_name, courses, period="
         c.setFillColor(MUTED)
         c.setFont("Helvetica", 8.5)
         bits = [f"Mentor: {course['mentor_name']}", f"Started {uk(course['start_date'])}"]
-        bits.append("Completed" if course["status"] == "completed"
-                    else f"In progress, session {course['current_week']}")
+        # A withdrawn course was reading as "In progress, session 3" here, which
+        # is the opposite of true on a report that goes to another school.
+        if course["status"] == "completed":
+            bits.append("Completed")
+        elif course["status"] == "withdrawn":
+            bits.append("Ended early")
+        else:
+            bits.append(f"In progress, session {course['current_week']}")
         if course.get("sessions_recorded") is not None:
             bits.append(f"{course['sessions_recorded']} sessions recorded")
         c.drawString(x, y, "    ".join(bits))
         y -= 6 * mm
+
+        # Why the course was started, where it was answered yes. The no's are
+        # left out: "not following a suspension" on every ordinary course is
+        # noise, and this report is read for what stands out.
+        context = []
+        if _opt(course, "after_suspension") == "yes":
+            context.append("Following a fixed-term suspension")
+        if _opt(course, "alternative_provision") == "yes":
+            context.append("Part of alternative provision")
+        if _opt(course, "end_reason"):
+            context.append("Ended early: " + _END_EARLY_WORDS.get(
+                course["end_reason"], "reason not recorded"))
+        if context:
+            c.setFillColor(INK)
+            c.setFont("Helvetica-Bold", 8.5)
+            c.drawString(x, y, "   \u00b7   ".join(context))
+            y -= 5 * mm
 
         # The sessions as a list, not a transcript. Printing each session's
         # check-in, input, activity and sheets ran to three pages for one
