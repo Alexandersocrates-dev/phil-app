@@ -1883,7 +1883,7 @@ def course_library(request):
 
 @router.get("/courses/module/<module_number>")
 def course_by_module(request):
-    """Finds a course by its module number (01-20) rather than its database id.
+    """Finds a course by its module number rather than its database id.
 
     The marketing homepage lists courses by module number, which is the stable,
     human-facing identifier. Database ids happen to match today but nothing
