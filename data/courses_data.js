@@ -23,13 +23,14 @@ module.exports = [
         "title": "What my body does before it happens",
         "objective": "Pupil can describe the physical signs their body gives before an incident, and name at least one recent trigger.",
         "checkin": "1. Ask 'how has your week been, one to five?' and show the mood scale card.\n2. Whatever the number, ask what made it that rather than one higher or lower.\n3. Do not discuss any incidents yet — this is about building rapport first.\n4. Say what happens to what they tell you: you keep notes, and the plan at the end goes to staff they agree to. If something worries you about their safety you have to pass it on, and you would tell them who to.",
-        "input": "1. Show the aggression cycle diagram and read the five phases aloud: trigger, escalation, crisis, recovery, after.\n2. Ask: 'which of those five do you notice first?' Most say crisis — by then it has already happened.\n3. Explain that escalation is the only phase where anything they do still works, and it has physical signs: fists, breathing, pacing.\n4. Check they have got it: 'so which phase is the one worth spotting?' If they say crisis, go back over the diagram before moving on.",
+        "input": "1. Show the aggression cycle diagram and read the five phases aloud: trigger, escalation, crisis, recovery, after.\n2. Ask: 'which of those five do you notice first?' Most say crisis — by then it has already happened.\n3. Explain that escalation is the only phase where anything they do still works, and it has physical signs: fists, breathing, pacing.\n4. Do the hand model with them to show why. At crisis nothing is covering the alarm, so nothing anyone says gets through — which is what makes escalation the phase worth spotting.\n5. Check they have got it: 'so which phase is the one worth spotting?' If they say crisis, go back over the diagram before moving on.",
         "activity": "1. Show the body map and read its question aloud. Pupil ticks where they feel it.\n2. Ask: 'what does it feel like in those places?' Note their words in the box below.\n3. Ask: 'can you tell me about a time it got physical recently?' Walk that one round the cycle together: trigger, escalation, crisis, recovery, after.\n4. Ask: 'where in that story was the escalation phase?' That is the check — if they can place it in their own incident, they have it.",
         "reflect": "1. Ask: 'do you know the first thing your body does when you're heading for trouble?'\n2. If they know it, pupil watches for that one this week. If they do not, they look out for whatever comes first and tell you next session.",
         "lookfor": "Watch for minimisation ('I wasn't even angry') or shutdown. If the pupil cannot discuss a specific incident yet, use a hypothetical scenario instead.",
         "resources": [
           "Mood scale card",
           "Aggression cycle diagram",
+          "The hand model of the brain",
           "Body map handout"
         ],
         "home": "Ask them to show you where the anger shows up in the body, in their own words. No fixing, just naming. Try it together with a recent moment of your own frustration, so it feels shared rather than a test.",
@@ -1462,12 +1463,13 @@ module.exports = [
         "title": "The gap between feeling and doing",
         "objective": "Pupil can describe and practise at least one strategy to create a pause before reacting.",
         "checkin": "1. Ask: 'what happened with the trigger you tracked this week?'\n2. Ask: 'what happened between the trigger and what you did?'\n3. Whatever they describe is the gap. It is already there, which is the point.",
-        "input": "1. Show the STOP technique card and read the four letters aloud.\n2. Explain 'the gap': the space between feeling angry and choosing what to do.\n3. Ask: 'is there already a gap between feeling angry and acting?' There is — the work is making it longer, not creating it.\n4. Say you will practise widening that gap in a moment, with real situations.",
+        "input": "1. Do the hand model with them, both of you, following the card. Two minutes, and it explains the rest of the session.\n2. Show the STOP technique card and read the four letters aloud.\n3. Explain 'the gap': the space between feeling angry and choosing what to do. The gap is what closes when the fingers come up.\n4. Ask: 'is there already a gap between feeling angry and acting?' There is — the work is making it longer, not creating it.\n5. Say you will practise widening that gap in a moment, with real situations.",
         "activity": "1. Deal a role-play scenario card and act it out — you play the other person.\n2. At the moment of frustration, pause and walk through STOP out loud together.\n3. Run it twice more with different cards, so it is rehearsed rather than discussed.\n4. Ask: 'which letter is hardest to actually do?' It is usually the breath.",
         "reflect": "1. Ask: 'what made pausing hard in the role-play?'\n2. Pupil agrees to try STOP once this week for real, even somewhere it barely matters.",
         "lookfor": "Strategies only work if rehearsed when calm, resist introducing them for the first time mid-incident.",
         "resources": [
           "Triggers map",
+          "The hand model of the brain",
           "STOP technique card",
           "Role-play scenario cards"
         ],

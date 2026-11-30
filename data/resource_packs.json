@@ -575,6 +575,78 @@
             "Who will make sure this happens"
           ]
         }
+      },
+      {
+        "name": "The hand model of the brain",
+        "tone": "teal",
+        "body": "Do it with them, on your own hand, and let them copy. Two minutes. No brain words are needed and none are used: this is a picture of what happens in a moment, not a lesson about how a head is built. The second set is the useful half — get to it.",
+        "cards": [
+          {
+            "cat": "Your hand",
+            "title": "Hold your hand up",
+            "art": "art-hand-open",
+            "text": "This is going to be you, on a bad day."
+          },
+          {
+            "cat": "Your hand",
+            "title": "Your thumb is the alarm",
+            "art": "art-hand-thumb-in",
+            "text": "Fold it in. It goes off before you have decided anything. It is not being naughty, it is doing its job — it just cannot tell the difference between real danger and a bad morning.",
+            "note": "Everybody has one, and it is meant to be fast"
+          },
+          {
+            "cat": "Your hand",
+            "title": "Your fingers are the thinking part",
+            "art": "art-hand-fist",
+            "text": "Fold them over your thumb. The thinking part waits, picks words, and decides. Closed like this, it is keeping a hand over the alarm. That is you on an ordinary day."
+          },
+          {
+            "cat": "Your hand",
+            "title": "Lifting your fingers is losing it",
+            "art": "art-hand-flip",
+            "text": "Nothing is covering the alarm now. This is why you cannot hear anybody when you have lost it, and why they cannot get through to you.",
+            "note": "Everybody's lid flips. Teachers too"
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Show it instead of saying it",
+            "art": "art-hand-up",
+            "text": "If the words have gone, hold your hand up and lift your fingers. An adult who knows this knows exactly what you mean.",
+            "note": "Agree with one adult who you will show"
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Say it at a three, not a nine",
+            "art": "art-talk",
+            "text": "Telling somebody while it is still small is easier than telling them once the lid is off."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Tired and hungry make the lid heavier",
+            "art": "art-tired",
+            "text": "Most lids come off on no breakfast and no sleep. That is not about being good or bad."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Move it out",
+            "art": "art-walk",
+            "text": "Walking, running, pushing hard against a wall. Your body gets rid of it quicker than your mouth can."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Breathe out longer than you breathe in",
+            "art": "art-breath-count",
+            "text": "In for three, out for five. The long breath out is the part that works."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "It comes back down on its own",
+            "art": "art-clock",
+            "text": "Nobody talks a flipped lid down, so do not expect anybody to talk yours down either. Quiet and time do it.",
+            "note": "Which is why nobody should be questioning you yet"
+          }
+        ],
+        "source": "The hand model of the brain is Dr Dan Siegel's, described here in our own words. The part that holds up is that planning and self-control really are harder to reach under sudden stress; the hand is a picture of that state, not a description of how a brain is built."
       }
     ],
     "missing": []
@@ -3929,6 +4001,78 @@
           ]
         },
         "share": true
+      },
+      {
+        "name": "The hand model of the brain",
+        "tone": "teal",
+        "body": "Do it with them, on your own hand, and let them copy. Two minutes. No brain words are needed and none are used: this is a picture of what happens in a moment, not a lesson about how a head is built. The second set is the useful half — get to it.",
+        "cards": [
+          {
+            "cat": "Your hand",
+            "title": "Hold your hand up",
+            "art": "art-hand-open",
+            "text": "This is going to be you, on a bad day."
+          },
+          {
+            "cat": "Your hand",
+            "title": "Your thumb is the alarm",
+            "art": "art-hand-thumb-in",
+            "text": "Fold it in. It goes off before you have decided anything. It is not being naughty, it is doing its job — it just cannot tell the difference between real danger and a bad morning.",
+            "note": "Everybody has one, and it is meant to be fast"
+          },
+          {
+            "cat": "Your hand",
+            "title": "Your fingers are the thinking part",
+            "art": "art-hand-fist",
+            "text": "Fold them over your thumb. The thinking part waits, picks words, and decides. Closed like this, it is keeping a hand over the alarm. That is you on an ordinary day."
+          },
+          {
+            "cat": "Your hand",
+            "title": "Lifting your fingers is losing it",
+            "art": "art-hand-flip",
+            "text": "Nothing is covering the alarm now. This is why you cannot hear anybody when you have lost it, and why they cannot get through to you.",
+            "note": "Everybody's lid flips. Teachers too"
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Show it instead of saying it",
+            "art": "art-hand-up",
+            "text": "If the words have gone, hold your hand up and lift your fingers. An adult who knows this knows exactly what you mean.",
+            "note": "Agree with one adult who you will show"
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Say it at a three, not a nine",
+            "art": "art-talk",
+            "text": "Telling somebody while it is still small is easier than telling them once the lid is off."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Tired and hungry make the lid heavier",
+            "art": "art-tired",
+            "text": "Most lids come off on no breakfast and no sleep. That is not about being good or bad."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Move it out",
+            "art": "art-walk",
+            "text": "Walking, running, pushing hard against a wall. Your body gets rid of it quicker than your mouth can."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "Breathe out longer than you breathe in",
+            "art": "art-breath-count",
+            "text": "In for three, out for five. The long breath out is the part that works."
+          },
+          {
+            "cat": "Keeping the lid on",
+            "title": "It comes back down on its own",
+            "art": "art-clock",
+            "text": "Nobody talks a flipped lid down, so do not expect anybody to talk yours down either. Quiet and time do it.",
+            "note": "Which is why nobody should be questioning you yet"
+          }
+        ],
+        "source": "The hand model of the brain is Dr Dan Siegel's, described here in our own words. The part that holds up is that planning and self-control really are harder to reach under sudden stress; the hand is a picture of that state, not a description of how a brain is built."
       }
     ],
     "missing": []
