@@ -9126,7 +9126,8 @@ ASSURANCE = {
     "ico_registered": "20 August 2026",
 }
 ICO_REFERENCE = "ZC228156"
-PHIL_REGISTERED_OFFICE = "66 Paul Street, London, England, EC2A 4NA"
+PHIL_REGISTERED_OFFICE = "66 Paul Street, London, England, United Kingdom, EC2A 4NA"
+PHIL_COMPANY_NUMBER = "17397188"
 
 
 def _dpia_pack_blocks(school_name):
@@ -9155,7 +9156,8 @@ def _dpia_pack_blocks(school_name):
         ["b", ""],
 
         ["h1", "1. The supplier"],
-        ["li", "Phil Education Ltd, registered office %s." % PHIL_REGISTERED_OFFICE],
+        ["li", "Phil Education Ltd, company number %s, registered office %s."
+               % (PHIL_COMPANY_NUMBER, PHIL_REGISTERED_OFFICE)],
         ["li", "Registered with the Information Commissioner's Office, reference %s, since %s."
                % (ICO_REFERENCE, ASSURANCE["ico_registered"])],
         ["li", "Data protection contact: Alexander Socrates, hello@phileducation.co.uk. "
