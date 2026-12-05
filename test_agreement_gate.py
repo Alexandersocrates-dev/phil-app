@@ -19,6 +19,7 @@ What it is protecting, in order of how much each would cost if it broke:
      can ship before the document does.
 """
 import datetime
+import json
 import os
 import sys
 import tempfile
@@ -171,6 +172,20 @@ def main():
     second = app._legal_doc_version("dpa")
     check("still versions, by digest", first.startswith("content "))
     check("editing it changes the version", first != second)
+
+    print("\nThe agreement and the assurance dates agree")
+    # Section 7 of the agreement quotes these dates and the DPIA pack is built
+    # from them. Re-running a test and updating only one of the two would leave
+    # a school holding a document that disagrees with itself.
+    app._legal_docs_cache = None
+    agreement_text = json.dumps(app._load_legal_docs().get("dpa") or [])
+    for name in ("tenant_isolation", "parent_disclosure", "backup_restore"):
+        date = app.ASSURANCE[name]
+        check("%s (%s) appears in the agreement" % (name, date),
+              date in agreement_text)
+    pack = json.dumps(app._dpia_pack_blocks("Test School"))
+    for name in ("tenant_isolation", "parent_disclosure", "backup_restore"):
+        check("%s reaches the DPIA pack" % name, app.ASSURANCE[name] in pack)
 
     print()
     if FAILURES:

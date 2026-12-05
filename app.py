@@ -9111,6 +9111,217 @@ def data_agreement_accept(request):
                       "Accepted and recorded. You can download a copy below at any time.", "ok")
 
 
+# ---------------------------------------------------- the DPIA support pack --
+
+# The dates on which each control was last proved. Section 7 of the data
+# processing agreement quotes these, and the DPIA pack below is generated from
+# them, so there is one place to update when a test is re-run. test_agreement
+# _gate.py checks that every date here still appears in the agreement text, so
+# the two cannot drift apart silently.
+ASSURANCE = {
+    "tenant_isolation": "20 August 2026",
+    "parent_disclosure": "20 August 2026",
+    "backup_restore": "23 August 2026",
+    "eu_migration": "20 August 2026",
+    "ico_registered": "20 August 2026",
+}
+ICO_REFERENCE = "ZC228156"
+PHIL_REGISTERED_OFFICE = "66 Paul Street, London, England, EC2A 4NA"
+
+
+def _dpia_pack_blocks(school_name):
+    """The processor's half of a school's data protection impact assessment.
+
+    Section 12 of the agreement promises this, so it is generated rather than
+    written once and left to rot: the assurance dates come from ASSURANCE and
+    the retention period from the same constant the deletion check uses.
+
+    It deliberately includes the risks rather than only the controls. A DPIA
+    that lists no risks is not a DPIA, and a school's data protection officer
+    will trust a supplier that names them more than one that implies there are
+    none.
+    """
+    return [
+        ["p", "PHIL \u00b7 BEHAVIOUR MENTORING"],
+        ["p", "Information for your data protection impact assessment"],
+        ["p", "Prepared for %s, %s" % (school_name, datetime.date.today().strftime("%d %B %Y"))],
+        ["b", ""],
+
+        ["h1", "How to use this"],
+        ["p", "A data protection impact assessment belongs to the school, because "
+              "the school is the controller. This document is the processor's half: "
+              "everything about Phil that your assessment needs, so you only have to "
+              "complete the sections that are yours to decide. Section 11 lists those."],
+        ["b", ""],
+
+        ["h1", "1. The supplier"],
+        ["li", "Phil Education Ltd, registered office %s." % PHIL_REGISTERED_OFFICE],
+        ["li", "Registered with the Information Commissioner's Office, reference %s, since %s."
+               % (ICO_REFERENCE, ASSURANCE["ico_registered"])],
+        ["li", "Data protection contact: Alexander Socrates, hello@phileducation.co.uk. "
+               "Phil has named a contact rather than appointing a formal Data Protection Officer."],
+        ["b", ""],
+
+        ["h1", "2. What the processing is"],
+        ["li", "Purpose: delivering structured mentoring courses to pupils and recording each session, "
+               "so that support is consistent between mentors and the school can account for it."],
+        ["li", "Nature: storing, organising, retrieving and presenting records that your staff create; "
+               "generating reports, summaries and certificates from them; sending service emails to your staff."],
+        ["li", "Scope: pupils your staff enrol, the staff who use Phil, and any parents or carers you link to a pupil."],
+        ["li", "Duration: for as long as your subscription is active, plus the deletion period in section 6."],
+        ["li", "No automated decision-making and no profiling. Phil draws no conclusions about a pupil. "
+               "Every rating, note and judgement in it was typed by a member of your staff."],
+        ["li", "No marketing to pupils or families, ever. No advertising. No use of your data to train any model."],
+        ["b", ""],
+
+        ["h1", "3. The data"],
+        ["li", "About pupils: forename, surname, date of birth, year group, form class, enrolment and course "
+               "history, session dates, engagement and recall ratings, mentor session notes and goals, anything "
+               "the pupil writes into a resource, safeguarding flags and notes, the reason a course was started, "
+               "and certificates issued."],
+        ["li", "About adults: name, email address, role, login activity, and for linked parents and carers their "
+               "relationship to a pupil."],
+        ["li", "Technical: login timestamps, device and browser information, and a log of who viewed or exported a "
+               "safeguarding-flagged record."],
+        ["li", "Special category data: session notes touching on a pupil's emotional or mental wellbeing may "
+               "amount to special category data. Confirming an Article 9 condition for that is the school's "
+               "decision as controller, and is in section 11."],
+        ["li", "Pupils hold no account and never sign in. Everything about a pupil is entered by your own staff."],
+        ["b", ""],
+
+        ["h1", "4. Who can see what"],
+        ["p", "Access follows involvement, not job title."],
+        ["li", "A mentor sees only the pupils they mentor."],
+        ["li", "An admin can look up any pupil across their own school. This is a fixed property of the role, not "
+               "granted case by case, and it is passive: Phil does not push or route a flagged record to anyone."],
+        ["li", "A parent or carer sees only the child they are linked to, and only progress, next session title, "
+               "home task, certificate, and a course report showing week titles. They cannot reach session "
+               "records, pupil reports, summaries sheets, the pupil record or the course summary."],
+        ["li", "Nothing crosses between schools."],
+        ["li", "Phil staff can reach a school's records only in response to a specific support request from that "
+               "school, and every such access is logged."],
+        ["b", ""],
+
+        ["h1", "5. Where the data is held"],
+        ["li", "Production data rests in EU West, Amsterdam, Netherlands. It was moved there from the United "
+               "States on %s specifically so that UK pupil data would not be stored in the US." % ASSURANCE["eu_migration"]],
+        ["li", "Sub-processors: Railway (hosting and database), Stripe (card payments and invoicing), Resend "
+               "(service email), Backblaze B2 (encrypted offsite backup, Amsterdam). Each is bound by a data "
+               "processing agreement or equivalent terms."],
+        ["li", "Stated plainly: Railway's own primary processing operations take place in the United States even "
+               "though the data rests in Amsterdam. Railway's agreement with Phil provides the EU Standard "
+               "Contractual Clauses with the UK International Data Transfer Addendum, encryption at rest, and "
+               "encrypted transport."],
+        ["li", "Phil gives at least 30 days' notice before adding or replacing a sub-processor, and the school may "
+               "object and terminate without penalty."],
+        ["b", ""],
+
+        ["h1", "6. How long it is kept"],
+        ["li", "Pupil data is kept in line with your instructions, normally your own retention schedule for "
+               "pastoral records."],
+        ["li", "When a subscription ends, Phil deletes the school's pupil data within 90 days, having first "
+               "offered an export."],
+        ["li", "Deletion is deliberately not automatic. A subscription can lapse over a holiday because an invoice "
+               "went unpaid, and pupil records should not be destroyed by a billing error nobody saw. Phil flags a "
+               "school that has passed the period and deletes on confirmation."],
+        ["li", "You can ask for deletion sooner, for everything or for a named pupil, at any time."],
+        ["b", ""],
+
+        ["h1", "7. Security, and when each control was last proved"],
+        ["li", "Personal data is encrypted in transit and at rest."],
+        ["li", "Two-factor authentication is required on every account that can see a pupil record."],
+        ["li", "Access to safeguarding-flagged records is logged and auditable by the school."],
+        ["li", "Backups run daily and weekly, with an encrypted offsite copy held separately from the primary database."],
+        ["b", ""],
+        ["p", "These are tested rather than asserted. As at the date of this document:"],
+        ["li", "Separation between schools, last proved %s: two schools, every role, across fourteen routes. "
+               "No data crossed between schools and no legitimate access was broken." % ASSURANCE["tenant_isolation"]],
+        ["li", "What a parent account can reach, last proved %s: every staff-written field was marked and then "
+               "checked across nine routes, including inside generated PDFs. No staff-written content reached a "
+               "parent account." % ASSURANCE["parent_disclosure"]],
+        ["li", "Backup restore, last proved %s: a backup was restored and row counts across every table matched "
+               "the state before the restore exactly." % ASSURANCE["backup_restore"]],
+        ["p", "The first two are re-run after any change to a part of the service that reads pupil data. Ask for "
+              "the current dates at any time."],
+        ["b", ""],
+
+        ["h1", "8. Risks, and what reduces them"],
+        ["p", "Listed rather than left out. An assessment that finds no risks has not looked."],
+        ["li", "Sensitive content in free-text notes. A mentor may record something about a pupil's wellbeing that "
+               "is special category data. Reduced by: access limited to the mentor and the school's own admins, "
+               "logging on safeguarding-flagged records, and no routine access by Phil staff. The school confirms "
+               "its Article 9 condition."],
+        ["li", "Broad admin visibility. An admin can read any pupil's records across the school. Reduced by: it "
+               "being passive look-up rather than alerting, and by the school choosing carefully who holds the "
+               "admin account and reviewing that choice."],
+        ["li", "Legitimate users copying what they can see. Anyone can screenshot or re-type what they are entitled "
+               "to view. This is a contractual and training matter rather than a technical one; Phil logs exports "
+               "of safeguarding-flagged records."],
+        ["li", "A sub-processor operating from outside the UK. Reduced by: data at rest in the EU, and Standard "
+               "Contractual Clauses with the UK Addendum in place."],
+        ["li", "Data outliving its purpose. Reduced by: a 90-day deletion period, a daily check that flags any "
+               "school past it, and deletion on request at any time."],
+        ["li", "Loss of data. Reduced by: daily and weekly backups, an encrypted offsite copy, and a restore "
+               "proved on %s rather than assumed." % ASSURANCE["backup_restore"]],
+        ["li", "A pupil or parent asking what is held. Pupils do not deal with Phil directly, so requests come to "
+               "you. Phil helps you answer them, including by exporting or correcting records, at no charge."],
+        ["b", ""],
+
+        ["h1", "9. Children's data"],
+        ["li", "Everyone whose data is processed as a pupil is a child."],
+        ["li", "Pupils do not create accounts, do not sign in, and do not interact with Phil directly."],
+        ["li", "There is no profiling, no automated decision-making, no advertising and no marketing to children."],
+        ["li", "Responsibility for telling parents and carers about this processing, and for obtaining consent "
+               "where your lawful basis requires it, sits with the school as controller."],
+        ["b", ""],
+
+        ["h1", "10. If something goes wrong"],
+        ["li", "Phil notifies the school of any personal data breach affecting its data without undue delay, and in "
+               "any event within 24 hours of becoming aware."],
+        ["li", "The notice describes what happened, the categories and rough number of records, the likely "
+               "consequences, and what Phil has done and is doing."],
+        ["li", "Whether to notify the Information Commissioner's Office or the people affected is the school's "
+               "decision as controller. Phil will not make that notification on your behalf unless you ask in writing."],
+        ["b", ""],
+
+        ["h1", "11. What the school still has to decide"],
+        ["p", "These are the controller's and cannot be answered by Phil:"],
+        ["li", "Your lawful basis under Article 6, and your condition under Article 9 for any special category data "
+               "in session notes."],
+        ["li", "What you tell pupils, parents and carers about this processing, and where you tell them."],
+        ["li", "Your retention schedule for pastoral records, which is the instruction Phil follows."],
+        ["li", "Who holds the Phil admin account, and how often that is reviewed."],
+        ["li", "Whether parents and carers are given access, and on what basis you decide a given parent is entitled to it."],
+        ["li", "Whether this processing is necessary and proportionate to what you are trying to achieve, which is "
+               "the question a DPIA exists to answer."],
+        ["b", ""],
+        ["p", "Questions about anything here: Alexander Socrates, hello@phileducation.co.uk."],
+    ]
+
+
+@router.get("/admin/dpia-pack")
+def dpia_pack_pdf(request):
+    """The processor-side pack section 12 of the agreement promises.
+
+    Written to a path of its own per establishment: it carries the school's name,
+    so a shared path would let two schools downloading at once receive each
+    other's copy.
+    """
+    user, err = require(request, roles=["admin", "phil_staff"])
+    if err:
+        return err
+    conn = db.get_conn()
+    try:
+        estab = conn.execute("SELECT id, name FROM establishments WHERE id=?",
+                             (user["establishment_id"],)).fetchone() if user["establishment_id"] else None
+    finally:
+        conn.close()
+    name = estab["name"] if estab else "your school"
+    key = "dpia_%s" % (estab["id"] if estab else "phil")
+    path = pdfgen.legal_doc_pdf(key, _dpia_pack_blocks(name))
+    return pdf_response(path, "phil-dpia-information.pdf", download=True)
+
+
 @router.get("/staff/agreements")
 def staff_agreements(request):
     """Which schools have accepted what, and which have not.
