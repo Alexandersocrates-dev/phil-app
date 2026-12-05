@@ -173,6 +173,33 @@ def main():
     check("still versions, by digest", first.startswith("content "))
     check("editing it changes the version", first != second)
 
+    print("\nThe sign-in prompt")
+    conn = db.get_conn()
+    try:
+        # school 3 has never accepted and has no window
+        new_admin2 = {"role": "admin", "establishment_id": 3, "id": 4, "name": "New admin"}
+        new_mentor = {"role": "mentor", "establishment_id": 3, "id": 2, "name": "A mentor"}
+        check("an admin with nothing accepted is prompted",
+              app._agreement_prompt_due(conn, new_admin2) is True)
+        check("a mentor is never prompted",
+              app._agreement_prompt_due(conn, new_mentor) is False)
+        check("phil staff are never prompted",
+              app._agreement_prompt_due(conn, staff) is False)
+        snooze = (datetime.datetime.utcnow()
+                  + datetime.timedelta(days=app.AGREEMENT_SNOOZE_DAYS)).isoformat()
+        conn.execute("UPDATE establishments SET agreement_prompt_snoozed_until=? WHERE id=3",
+                     (snooze,))
+        conn.commit()
+        check("deferring lets the admin past", app._agreement_prompt_due(conn, new_admin2) is False)
+        check("but the banner stays up", app.agreement_banner(new_admin2) is not None)
+        check("and pupil entry is still gated", app.require_agreement(new_admin2) is not None)
+        conn.execute("UPDATE establishments SET agreement_prompt_snoozed_until=? WHERE id=3",
+                     ((datetime.datetime.utcnow() - datetime.timedelta(days=1)).isoformat(),))
+        conn.commit()
+        check("an expired deferral asks again", app._agreement_prompt_due(conn, new_admin2) is True)
+    finally:
+        conn.close()
+
     print("\nThe agreement and the assurance dates agree")
     # Section 7 of the agreement quotes these dates and the DPIA pack is built
     # from them. Re-running a test and updating only one of the two would leave

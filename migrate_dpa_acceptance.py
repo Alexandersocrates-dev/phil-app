@@ -102,6 +102,18 @@ def main():
         # this migration again months later must not quietly hand those schools
         # a fortnight of ungated processing.
         existing = []
+        # Set when an admin says they need to check with someone before
+        # accepting. Without it the sign-in prompt is a trap: a head who wants
+        # their data protection officer to read the agreement first would be
+        # shut out of their own school's records for days, including records
+        # that have nothing to do with the agreement.
+        if "agreement_prompt_snoozed_until" in cols:
+            print("  already present: establishments.agreement_prompt_snoozed_until")
+        else:
+            conn.execute("ALTER TABLE establishments "
+                         "ADD COLUMN agreement_prompt_snoozed_until TEXT")
+            print("  added: establishments.agreement_prompt_snoozed_until")
+
         until = (datetime.date.today() + datetime.timedelta(days=GRACE_DAYS)).isoformat()
         if first_run:
             existing = conn.execute(

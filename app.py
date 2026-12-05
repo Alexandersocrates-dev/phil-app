@@ -995,7 +995,7 @@ def twofa_outstanding(conn, user):
             and not authlib.twofa_enabled(conn, user["id"]))
 
 
-def require(request, roles=None, setting_up_twofa=False):
+def require(request, roles=None, setting_up_twofa=False, accepting_agreement=False):
     """Returns the user row (as a dict, with unread_notifications attached), or a redirect Response if not authorised.
 
     setting_up_twofa exempts the two-factor pages themselves from the two-factor
@@ -1038,6 +1038,17 @@ def require(request, roles=None, setting_up_twofa=False):
                 "/account/two-factor",
                 "Phil now needs two-factor authentication on every staff account. "
                 "It takes a minute to set up, and then you're back to normal.", "error")
+        # The data processing agreement, put in front of an admin the next time
+        # they sign in rather than left to a banner they may scroll past. Only
+        # admins, because they are the only people who can accept it.
+        #
+        # accepting_agreement exempts the agreement pages themselves, exactly as
+        # setting_up_twofa exempts the two-factor pages: a flag on the handler
+        # rather than a list of URLs, so a route that moves cannot quietly fall
+        # out of the exemption or into it.
+        if (not accepting_agreement and user["role"] == "admin"
+                and _agreement_prompt_due(conn, user)):
+            return None, redirect("/admin/data-agreement")
     finally:
         conn.close()
     return user, None
@@ -1296,6 +1307,33 @@ def agreement_state(user):
     else:
         state["blocked"] = True
     return state
+
+
+def _agreement_prompt_due(conn, user):
+    """Whether this admin should be taken to the agreement before anything else.
+
+    False while a snooze is running, so an admin who wants their data protection
+    officer to read it first is not shut out of their own school's records in
+    the meantime, including records that have nothing to do with the agreement.
+    The banner stays up throughout, and the gate on entering pupil data still
+    bites at the end of the window whatever anyone has snoozed.
+    """
+    # The role check is repeated here as well as in require(). Only an admin can
+    # accept, so only an admin should ever be stopped by this; a mentor trapped
+    # on a form they have no authority to complete would have no way out at all.
+    if not user or user["role"] != "admin" or not user["establishment_id"]:
+        return False
+    state = agreement_state(user)
+    if not state["active"] or state["accepted"] or not state["outstanding"]:
+        return False
+    try:
+        row = conn.execute(
+            "SELECT agreement_prompt_snoozed_until FROM establishments WHERE id=?",
+            (user["establishment_id"],)).fetchone()
+    except Exception:  # noqa: BLE001  column missing until the migration runs
+        return False
+    snoozed = row["agreement_prompt_snoozed_until"] if row else None
+    return not (snoozed and db.now() < snoozed)
 
 
 def agreement_banner(user):
@@ -9051,7 +9089,7 @@ def data_agreement_page(request):
     that wants to get this done on day one should not have to wait to be
     blocked before it can.
     """
-    user, err = require(request, roles=["admin"])
+    user, err = require(request, roles=["admin"], accepting_agreement=True)
     if err:
         return err
     state = agreement_state(user)
@@ -9081,7 +9119,7 @@ def data_agreement_accept(request):
     to which version, and when, is append-only. A school asking in two years
     what it signed up to gets a straight answer.
     """
-    user, err = require(request, roles=["admin"])
+    user, err = require(request, roles=["admin"], accepting_agreement=True)
     if err:
         return err
     state = agreement_state(user)
@@ -9573,7 +9611,7 @@ def dpia_pack_pdf(request):
     so a shared path would let two schools downloading at once receive each
     other's copy.
     """
-    user, err = require(request, roles=["admin", "phil_staff"])
+    user, err = require(request, roles=["admin", "phil_staff"], accepting_agreement=True)
     if err:
         return err
     conn = db.get_conn()
@@ -9890,11 +9928,47 @@ def staff_agreement_offline(request):
                       "Recorded a signed agreement for %s." % estab["name"])
 
 
+# How long "I need to check this first" holds the sign-in prompt off. Long
+# enough to hear back from a data protection officer, short enough that it
+# cannot be used to ignore this indefinitely.
+AGREEMENT_SNOOZE_DAYS = 3
+
+
+@router.post("/admin/data-agreement/later")
+def data_agreement_later(request):
+    """Lets an admin past the prompt without accepting.
+
+    Being shown a contract and having to sign it on the spot or lose access to
+    your own school's records is not a fair position to put a head in. They can
+    take it away, read it, ask their data protection officer, and come back. The
+    banner stays up, the deadline does not move, and the fact they deferred is
+    in the audit log, so this is a delay rather than a way out.
+    """
+    user, err = require(request, roles=["admin"], accepting_agreement=True)
+    if err:
+        return err
+    until = (datetime.datetime.utcnow()
+             + datetime.timedelta(days=AGREEMENT_SNOOZE_DAYS)).isoformat()
+    conn = db.get_conn()
+    try:
+        conn.execute("UPDATE establishments SET agreement_prompt_snoozed_until=? WHERE id=?",
+                     (until, user["establishment_id"]))
+        db.log_action(conn, user["id"], "deferred_data_agreement", "establishment",
+                      user["establishment_id"], "until %s" % until[:10])
+        conn.commit()
+    except Exception as exc:  # noqa: BLE001  column missing until the migration runs
+        print("[agreement] could not record deferral: %s" % exc)
+    finally:
+        conn.close()
+    return with_flash("/admin", "No problem. We'll ask again in a few days, and the "
+                                "reminder stays at the top of the page meanwhile.")
+
+
 @router.get("/admin/data-agreement/pdf")
 def data_agreement_pdf(request):
     """A copy of the agreement with this school's acceptance on the end, so the
     school holds its own record rather than having to ask us for one."""
-    user, err = require(request, roles=["admin"])
+    user, err = require(request, roles=["admin"], accepting_agreement=True)
     if err:
         return err
     conn = db.get_conn()
