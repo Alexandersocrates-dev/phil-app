@@ -24,10 +24,18 @@ import os
 import sys
 import tempfile
 
-os.environ.setdefault("PHIL_DB_PATH",
-                      os.path.join(tempfile.gettempdir(), "phil_agreement_test.db"))
-if os.path.exists(os.environ["PHIL_DB_PATH"]):
-    os.remove(os.environ["PHIL_DB_PATH"])
+# FORCED, never setdefault. Railway sets PHIL_DB_PATH to the live database on
+# the mounted volume, so setdefault would have inherited it, and the line below
+# deletes whatever that path points at. This file must never be able to touch
+# real data, however it is invoked.
+TEST_DB = os.path.join(tempfile.gettempdir(), "phil_agreement_test.db")
+os.environ["PHIL_DB_PATH"] = TEST_DB
+
+# Belt and braces: refuse to run at all if the path is not clearly throwaway.
+if not TEST_DB.startswith(tempfile.gettempdir()) or "phil_agreement_test" not in TEST_DB:
+    raise SystemExit("Refusing to run: %s is not a throwaway database path." % TEST_DB)
+if os.path.exists(TEST_DB):
+    os.remove(TEST_DB)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import db          # noqa: E402
