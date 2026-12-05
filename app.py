@@ -1158,6 +1158,179 @@ def require_active_subscription(user):
     return None
 
 
+# ------------------------------------------------ data processing agreement --
+
+# UK GDPR Article 28 wants the processor contract in place before processing
+# starts. So the gate sits on the acts that create or change pupil data, never
+# on signing in or reading a course: a mentor keeps full sight of the pupils
+# they already have, and a school that has stalled on paperwork does not lose
+# access to its own records.
+#
+# The gate is DORMANT until a 'dpa' document exists in data/legal_docs.json.
+# That is deliberate and load-bearing: this code can ship before the agreement
+# text does without locking a single school out. Publish the document and the
+# gate starts working on the next request, with no deploy and no migration.
+
+DPA_DOC_KEY = "dpa"
+
+
+def _legal_doc_version(key):
+    """A stable version string for one legal document, or None if it has none.
+
+    Prefers the document's own version line, because that is the words a school
+    sees and the words we want on the record. Falls back to a digest of the
+    text, so that a document without a version line still versions, and so that
+    editing a document can never leave an old acceptance looking current.
+    """
+    blocks = _load_legal_docs().get(key) or []
+    for block in blocks[:8]:
+        if isinstance(block, list) and len(block) > 1 and isinstance(block[1], str):
+            text = block[1].strip()
+            low = text.lower()
+            if "last reviewed" in low or low.startswith("draft v") or low.startswith("version "):
+                return text
+    if not blocks:
+        return None
+    import hashlib
+    payload = json.dumps(blocks, ensure_ascii=False).encode("utf-8")
+    return "content " + hashlib.sha256(payload).hexdigest()[:12]
+
+
+# A revised agreement gives a school that already accepted the previous edition
+# a window to read the new one. A school that has never accepted anything gets
+# no window: it has no pupils in Phil yet, so nothing is disrupted by asking
+# first.
+REACCEPT_GRACE_DAYS = 14
+_version_seen_cache = {}
+
+
+def _version_first_seen(conn, key, version):
+    """The date Phil first saw this edition, recording it if this is the first.
+
+    Lazily written rather than set when publishing, because anything that has
+    to be remembered after publishing will eventually be forgotten, and the
+    cost of forgetting here is every mentor locked out of their own pupils.
+    """
+    cached = _version_seen_cache.get((key, version))
+    if cached:
+        return cached
+    today = datetime.date.today().isoformat()
+    try:
+        conn.execute(
+            """INSERT OR IGNORE INTO agreement_versions
+               (document_key, version, first_seen_at) VALUES (?,?,?)""",
+            (key, version, today))
+        conn.commit()
+        row = conn.execute(
+            """SELECT first_seen_at FROM agreement_versions
+               WHERE document_key=? AND version=?""", (key, version)).fetchone()
+        seen = row["first_seen_at"] if row else today
+    except Exception as exc:  # noqa: BLE001  table missing until the migration runs
+        print("[agreement] version not recorded: %s" % exc)
+        seen = today
+    _version_seen_cache[(key, version)] = seen
+    return seen
+
+
+def agreement_state(user):
+    """Where this user's establishment stands on the data processing agreement.
+
+    Always returns the same shape, so a template can read it without guarding
+    every key. 'active' is False when no agreement has been published yet.
+    """
+    state = {"active": False, "accepted": False, "outstanding": False,
+             "blocked": False, "current_version": None, "accepted_version": None,
+             "accepted_at": None, "grace_until": None, "days_left": None}
+    current = _legal_doc_version(DPA_DOC_KEY)
+    if not current:
+        return state
+    state["active"] = True
+    state["current_version"] = current
+    if not user or user["role"] == "phil_staff" or not user["establishment_id"]:
+        return state
+    conn = db.get_conn()
+    try:
+        row = conn.execute(
+            """SELECT document_version, accepted_at FROM establishment_agreements
+               WHERE establishment_id=? AND document_key=?
+               ORDER BY id DESC LIMIT 1""",
+            (user["establishment_id"], DPA_DOC_KEY)).fetchone()
+        estab = conn.execute(
+            "SELECT agreement_grace_until FROM establishments WHERE id=?",
+            (user["establishment_id"],)).fetchone()
+    finally:
+        conn.close()
+    if row:
+        state["accepted_version"] = row["document_version"]
+        state["accepted_at"] = row["accepted_at"]
+        if row["document_version"] == current:
+            state["accepted"] = True
+            return state
+    state["outstanding"] = True
+    grace = estab["agreement_grace_until"] if estab else None
+    if not grace and row:
+        # This school accepted an earlier edition, so the agreement has been
+        # revised under it. Give it a window from when the new edition appeared
+        # rather than gating it mid-course over wording it has not yet seen.
+        conn = db.get_conn()
+        try:
+            first_seen = _version_first_seen(conn, DPA_DOC_KEY, current)
+        finally:
+            conn.close()
+        grace = (datetime.date.fromisoformat(first_seen)
+                 + datetime.timedelta(days=REACCEPT_GRACE_DAYS)).isoformat()
+    state["grace_until"] = grace
+    if grace and datetime.date.today().isoformat() <= grace:
+        state["days_left"] = (datetime.date.fromisoformat(grace)
+                              - datetime.date.today()).days
+    else:
+        state["blocked"] = True
+    return state
+
+
+def agreement_banner(user):
+    """The agreement state when it is worth putting in front of this person,
+    otherwise None.
+
+    Admins only. They are the only people who can accept it, so they are the
+    only people for whom the banner is an action rather than an anxiety. A
+    mentor who is actually stopped by the gate still gets told why, and who to
+    ask, by require_agreement at the moment it bites.
+    """
+    if not user or user["role"] != "admin":
+        return None
+    state = agreement_state(user)
+    if not state["active"] or state["accepted"]:
+        return None
+    return state
+
+
+def require_agreement(user):
+    """None when this establishment may process pupil data, or a redirect when
+    the agreement is outstanding and the window has passed.
+
+    A mentor is sent to their own home, not to the acceptance screen. Only an
+    admin can accept on the school's behalf, so pointing a mentor at a form they
+    have no authority to complete would be a dead end dressed up as an action.
+    """
+    state = agreement_state(user)
+    if not state["blocked"]:
+        return None
+    if user["role"] == "admin":
+        return with_flash(
+            "/admin/data-agreement",
+            "Your school's data processing agreement needs accepting before any "
+            "more pupil information is entered. It takes a minute.", "error")
+    return with_flash(
+        "/mentor",
+        "Entering pupil information is paused until an admin at your school "
+        "accepts Phil's data processing agreement. Everything already recorded "
+        "is still here.", "error")
+
+
+framework_jinja.globals["agreement_banner"] = agreement_banner
+
+
 def flash_from_query(request):
     kind = request.query.get("flash_kind", [None])[0]
     message = request.query.get("flash", [None])[0]
@@ -1358,6 +1531,13 @@ def signup_submit(request):
 
     if not name or not email or len(password) < 8:
         return with_flash("/signup", "Please fill in every field. Password needs at least 8 characters.", "error")
+    # Checked on the server, not only in the browser. The box used to be
+    # pre-ticked and carried no name attribute, so it was never submitted and
+    # nothing was ever recorded: a reassuring sentence rather than an agreement.
+    if not request.field("agree", ""):
+        return with_flash("/signup",
+                          "Please confirm you accept the terms of service and privacy policy.",
+                          "error")
 
     conn = db.get_conn()
     try:
@@ -1411,6 +1591,28 @@ def signup_submit(request):
 
         user_id = authlib.create_user(conn, establishment_id, role, name, email, password)
         token = authlib.create_session(conn, user_id)
+
+        # What was accepted, by whom, and which edition of it. Broad except on
+        # purpose: if this table is missing because the migration has not run
+        # yet, a missing audit row is bad but a school unable to create its
+        # account is worse. The staff console shows which schools have no
+        # record, so a silent skip cannot stay invisible.
+        try:
+            for doc_key in ("terms_of_service", "privacy_policy"):
+                doc_version = _legal_doc_version(doc_key)
+                if not doc_version:
+                    continue
+                conn.execute(
+                    """INSERT INTO establishment_agreements
+                         (establishment_id, document_key, document_version, accepted_by,
+                          accepted_name, accepted_role, method, ip, accepted_at)
+                       VALUES (?,?,?,?,?,?,'in_app',?,?)""",
+                    (establishment_id, doc_key, doc_version, user_id, name,
+                     "Created the account", _client_address(request), now))
+        except Exception as exc:  # noqa: BLE001
+            print("[signup] acceptance not recorded for establishment %s: %s"
+                  % (establishment_id, exc))
+
         conn.commit()
     finally:
         conn.close()
@@ -2588,6 +2790,9 @@ def new_pupil_form(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     return render("pupil_new.html", user=user, flash=flash_from_query(request))
 
 
@@ -2599,6 +2804,9 @@ def new_pupil_submit(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     # Cased on the way in rather than on display: a certificate, a PDF and a
     # report all render this name, and only one of them would remember a filter.
     forename = person_name(request.field("forename", ""))
@@ -3158,6 +3366,9 @@ def link_parent_form(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     conn = db.get_conn()
     try:
         pupil = conn.execute("SELECT * FROM pupils WHERE id=? AND establishment_id=?",
@@ -3191,6 +3402,9 @@ def link_parent_submit(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     pupil_id = request.params["pupil_id"]
     name = request.field("name", "").strip()
     email = request.field("email", "").strip().lower()
@@ -3430,6 +3644,9 @@ def enrol_form(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     conn = db.get_conn()
     try:
         pupil = conn.execute("SELECT * FROM pupils WHERE id=? AND establishment_id=?",
@@ -3460,6 +3677,9 @@ def enrol_submit(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     pupil_id = request.params["pupil_id"]
     course_id = request.field("course_id")
 
@@ -3658,6 +3878,9 @@ def session_autosave(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     conn_chk = db.get_conn()
     try:
         # A mentor at another school could otherwise open, autosave into and
@@ -3703,6 +3926,9 @@ def session_submit(request):
     blocked = require_active_subscription(user)
     if blocked:
         return blocked
+    gate = require_agreement(user)
+    if gate:
+        return gate
     conn_chk = db.get_conn()
     try:
         # A mentor at another school could otherwise open, autosave into and
@@ -7785,6 +8011,9 @@ def session_record_edit_submit(request):
     user, err = require(request, roles=["mentor", "admin"])
     if err:
         return err
+    gate = require_agreement(user)
+    if gate:
+        return gate
     safeguarding_note = request.field("safeguarding_note", "").strip()
     if not safeguarding_note:
         return with_flash(f"/mentor/session/record/{request.params['record_id']}/edit",
@@ -8729,6 +8958,11 @@ _LEGAL_DOC_ROUTES = {
     "privacy-policy": ("privacy_policy", "phil-privacy-policy.pdf"),
     "terms-of-service": ("terms_of_service", "phil-terms-of-service.pdf"),
     "safeguarding-policy": ("safeguarding_policy", "phil-safeguarding-policy-template.pdf"),
+    # Public so a school's data protection officer can read and circulate it
+    # before anyone is asked to accept it. The acceptance screen shows the same
+    # text, but nobody should have to sign in to a product to read the contract
+    # that governs whether they may use it.
+    "data-processing-agreement": ("dpa", "phil-data-processing-agreement.pdf"),
 }
 
 
@@ -8744,6 +8978,10 @@ _LEGAL_DOC_META = {
     "terms-of-service": (
         "Terms of service",
         "The terms on which schools and independent mentors use Phil."),
+    "data-processing-agreement": (
+        "Data processing agreement",
+        "The contract between Phil and a school covering how pupil data is "
+        "processed, secured, shared and deleted, as UK GDPR Article 28 requires."),
     "safeguarding-policy": (
         "Safeguarding policy template",
         "A template a school can adapt, covering how mentoring records and "
@@ -8790,6 +9028,422 @@ def legal_doc_pdf(request):
         return Response("Document not found", status="404 Not Found")
     path = pdfgen.legal_doc_pdf(key, paras)
     return pdf_response(path, filename, download=True)
+
+
+# -------------------------------------------- accepting the data agreement --
+
+
+@router.get("/admin/data-agreement")
+def data_agreement_page(request):
+    """The agreement, its acceptance form, and the record of who accepted what.
+
+    Always reachable by an admin, not only when the gate has closed: a school
+    that wants to get this done on day one should not have to wait to be
+    blocked before it can.
+    """
+    user, err = require(request, roles=["admin"])
+    if err:
+        return err
+    state = agreement_state(user)
+    blocks = _load_legal_docs().get(DPA_DOC_KEY) or []
+    conn = db.get_conn()
+    try:
+        history = conn.execute(
+            """SELECT * FROM establishment_agreements
+               WHERE establishment_id=? AND document_key=?
+               ORDER BY id DESC""",
+            (user["establishment_id"], DPA_DOC_KEY)).fetchall()
+        estab = conn.execute("SELECT name FROM establishments WHERE id=?",
+                             (user["establishment_id"],)).fetchone()
+    finally:
+        conn.close()
+    return render("data_agreement.html", user=user, state=state, blocks=blocks,
+                  history=history,
+                  establishment_name=estab["name"] if estab else "",
+                  flash=flash_from_query(request))
+
+
+@router.post("/admin/data-agreement")
+def data_agreement_accept(request):
+    """Records one acceptance.
+
+    Never an update: each acceptance is a new row, so the history of who agreed
+    to which version, and when, is append-only. A school asking in two years
+    what it signed up to gets a straight answer.
+    """
+    user, err = require(request, roles=["admin"])
+    if err:
+        return err
+    state = agreement_state(user)
+    if not state["active"]:
+        return with_flash("/admin", "There is no agreement to accept yet.", "error")
+    if state["accepted"]:
+        return with_flash("/admin/data-agreement",
+                          "This version is already accepted, nothing to do.", "ok")
+    name = request.field("accepted_name", "").strip()
+    role_title = request.field("accepted_role", "").strip()
+    if not name or not role_title:
+        return with_flash("/admin/data-agreement",
+                          "Please give your full name and your role at the school.", "error")
+    if not request.field("read", "") or not request.field("authorised", ""):
+        return with_flash("/admin/data-agreement",
+                          "Please confirm you have read the agreement and are "
+                          "authorised to accept it for your school.", "error")
+    conn = db.get_conn()
+    try:
+        conn.execute(
+            """INSERT INTO establishment_agreements
+                 (establishment_id, document_key, document_version, accepted_by,
+                  accepted_name, accepted_role, method, ip, accepted_at)
+               VALUES (?,?,?,?,?,?,'in_app',?,?)""",
+            (user["establishment_id"], DPA_DOC_KEY, state["current_version"],
+             user["id"], name, role_title, _client_address(request), db.now()))
+        # Clearing the window matters: if this version is ever superseded, the
+        # school gets a fresh window rather than the remains of this one.
+        conn.execute("UPDATE establishments SET agreement_grace_until=NULL WHERE id=?",
+                     (user["establishment_id"],))
+        db.log_action(conn, user["id"], "accepted_data_agreement", "establishment",
+                      user["establishment_id"], state["current_version"])
+        conn.commit()
+    finally:
+        conn.close()
+    return with_flash("/admin/data-agreement",
+                      "Accepted and recorded. You can download a copy below at any time.", "ok")
+
+
+@router.get("/staff/agreements")
+def staff_agreements(request):
+    """Which schools have accepted what, and which have not.
+
+    The one page that answers "can we evidence a processor contract for every
+    school holding pupil data in Phil". A school with no record is the thing
+    this page exists to make impossible to overlook.
+    """
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    current = _legal_doc_version(DPA_DOC_KEY)
+    today = datetime.date.today().isoformat()
+    conn = db.get_conn()
+    try:
+        rows = conn.execute(
+            """SELECT e.id, e.name, e.status, e.agreement_grace_until,
+                      (SELECT COUNT(*) FROM pupils p WHERE p.establishment_id = e.id) AS pupils
+               FROM establishments e
+               WHERE e.type='school' ORDER BY e.name""").fetchall()
+        listed = []
+        for r in rows:
+            row = dict(r)
+            acc = conn.execute(
+                """SELECT * FROM establishment_agreements
+                   WHERE establishment_id=? AND document_key=?
+                   ORDER BY id DESC LIMIT 1""", (r["id"], DPA_DOC_KEY)).fetchone()
+            row["acceptance"] = dict(acc) if acc else None
+            grace = r["agreement_grace_until"]
+            if not current:
+                row["state"] = "dormant"
+            elif acc and acc["document_version"] == current:
+                row["state"] = "accepted"
+            elif grace and today <= grace:
+                row["state"] = "due"
+            else:
+                row["state"] = "blocked"
+            row["last_reminder"] = conn.execute(
+                """SELECT sent_at FROM notifications
+                   WHERE type='agreement_reminder' AND establishment_id=?
+                   ORDER BY id DESC LIMIT 1""", (r["id"],)).fetchone()
+            listed.append(row)
+    finally:
+        conn.close()
+    order = {"blocked": 0, "due": 1, "dormant": 2, "accepted": 3}
+    listed.sort(key=lambda r: (order.get(r["state"], 9), r["name"]))
+    outstanding = sum(1 for r in listed if r["state"] in ("due", "blocked"))
+    return render("staff_agreements.html", user=user, establishments=listed,
+                  current_version=current, outstanding=outstanding,
+                  rechase_days=RECHASE_DAYS, flash=flash_from_query(request))
+
+
+# Long enough that a school is not chased twice over one weekend, short enough
+# that a fortnight's window still gets more than one nudge.
+RECHASE_DAYS = 3
+
+
+def _agreement_reminder_body(admin_name, school_name, link):
+    return "\n".join([
+        "Hello %s," % admin_name.split(" ")[0],
+        "",
+        "Before Phil handles any more pupil information on behalf of %s," % school_name,
+        "we need your school to accept our data processing agreement. This is the",
+        "contract UK GDPR asks for between a school and a supplier that processes",
+        "pupil data on its behalf.",
+        "",
+        "You can read it and accept it here, which takes a minute:",
+        link,
+        "",
+        "If your school or trust would rather we signed your own version instead,",
+        "reply to this email and we will arrange that.",
+        "",
+        "Phil Education Ltd",
+        "hello@phileducation.co.uk",
+    ])
+
+
+def _send_agreement_reminder(conn, estab):
+    """Emails every active admin at one school and raises an in-app notice.
+
+    Returns (sent, total_admins). Writes the notification whatever the email
+    does: if delivery fails the admin should still see it next time they sign
+    in, because the banner alone does not say we have asked.
+    """
+    admins = conn.execute(
+        """SELECT name, email FROM users
+           WHERE establishment_id=? AND role='admin' AND status='active'""",
+        (estab["id"],)).fetchall()
+    if not admins:
+        return 0, 0
+    base = os.environ.get("APP_BASE_URL", "").rstrip("/")
+    link = "%s/admin/data-agreement" % base if base else "/admin/data-agreement"
+    sent = 0
+    for admin in admins:
+        if _send_email(admin["email"],
+                       "Action needed: data processing agreement for %s" % estab["name"],
+                       _agreement_reminder_body(admin["name"], estab["name"], link)):
+            sent += 1
+    conn.execute(
+        """INSERT INTO notifications (type, recipient, establishment_id, payload,
+           status, sent_at) VALUES (?,?,?,?,?,?)""",
+        ("agreement_reminder", "admin", estab["id"],
+         "Your school's data processing agreement has not been accepted yet. "
+         "Open it from the link in your email, or go to Data agreement in your "
+         "admin area.", "unread", db.now()))
+    return sent, len(admins)
+
+
+@router.post("/staff/agreements/remind-all")
+def staff_agreement_remind_all(request):
+    """Chases every school that has not accepted, in one action.
+
+    Skips any school chased in the last few days, so pressing this twice in a
+    morning does not send the same head of school three emails.
+    """
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    current = _legal_doc_version(DPA_DOC_KEY)
+    if not current:
+        return with_flash("/staff/agreements",
+                          "There is no agreement published yet, so there is nothing "
+                          "to chase.", "error")
+    cutoff = (datetime.datetime.utcnow()
+              - datetime.timedelta(days=RECHASE_DAYS)).isoformat()
+    chased, skipped, no_admin, total_sent = [], [], [], 0
+    conn = db.get_conn()
+    try:
+        rows = conn.execute(
+            """SELECT e.id, e.name FROM establishments e
+               WHERE e.type='school' AND e.status='active'
+                 AND NOT EXISTS (SELECT 1 FROM establishment_agreements a
+                                 WHERE a.establishment_id = e.id
+                                   AND a.document_key = ?
+                                   AND a.document_version = ?)
+               ORDER BY e.name""", (DPA_DOC_KEY, current)).fetchall()
+        for estab in rows:
+            recent = conn.execute(
+                """SELECT sent_at FROM notifications
+                   WHERE type='agreement_reminder' AND establishment_id=?
+                     AND sent_at > ? ORDER BY id DESC LIMIT 1""",
+                (estab["id"], cutoff)).fetchone()
+            if recent:
+                skipped.append(estab["name"])
+                continue
+            sent, admins = _send_agreement_reminder(conn, estab)
+            if not admins:
+                no_admin.append(estab["name"])
+            else:
+                chased.append(estab["name"])
+                total_sent += sent
+        db.log_action(conn, user["id"], "sent_agreement_reminders", None, None,
+                      "%d school(s), %d email(s)" % (len(chased), total_sent))
+        conn.commit()
+    finally:
+        conn.close()
+
+    if not rows:
+        return with_flash("/staff/agreements", "Every school has accepted. Nothing to send.")
+    parts = []
+    if chased:
+        parts.append("Chased %d school(s), %d email(s) sent." % (len(chased), total_sent))
+    if skipped:
+        parts.append("Skipped %d chased in the last %d days."
+                     % (len(skipped), RECHASE_DAYS))
+    if no_admin:
+        parts.append("No active admin at: %s." % ", ".join(no_admin))
+    kind = "error" if (no_admin and not chased) else "ok"
+    return with_flash("/staff/agreements", " ".join(parts) or "Nothing to send.", kind)
+
+
+@router.post("/staff/agreements/<establishment_id>/remind")
+def staff_agreement_remind(request):
+    """Chases one school. Same path as remind-all, so the two cannot drift."""
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    conn = db.get_conn()
+    try:
+        estab = conn.execute("SELECT id, name FROM establishments WHERE id=?",
+                             (request.params["establishment_id"],)).fetchone()
+        if not estab:
+            return Response("Establishment not found", status="404 Not Found")
+        sent, admins = _send_agreement_reminder(conn, estab)
+        db.log_action(conn, user["id"], "sent_agreement_reminder", "establishment",
+                      estab["id"], "%d of %d admin(s)" % (sent, admins))
+        conn.commit()
+    finally:
+        conn.close()
+    if not admins:
+        return with_flash("/staff/agreements",
+                          "%s has no active admin to email." % estab["name"], "error")
+    if not sent:
+        return with_flash("/staff/agreements",
+                          "Couldn't email %s. The in-app notice was still raised."
+                          % estab["name"], "error")
+    return with_flash("/staff/agreements",
+                      "Reminder sent to %d admin(s) at %s." % (sent, estab["name"]))
+
+
+@router.post("/staff/agreements/<establishment_id>/extend")
+def staff_agreement_extend(request):
+    """Pushes one school's window back.
+
+    The window is a date on the establishment precisely so it can be moved for a
+    school genuinely working through its own legal process, rather than one
+    ignoring us. Without this, moving it meant editing the database by hand,
+    which is not a thing to be doing to a live school at eight on a Friday.
+    """
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    raw = request.field("new_until", "").strip()
+    if not raw:
+        return with_flash("/staff/agreements", "Pick a date to extend to.", "error")
+    try:
+        new_until = datetime.date.fromisoformat(raw)
+    except ValueError:
+        return with_flash("/staff/agreements",
+                          "That date isn't valid. Use YYYY-MM-DD.", "error")
+    today = datetime.date.today()
+    if new_until <= today:
+        return with_flash("/staff/agreements",
+                          "An extension has to be in the future.", "error")
+    if new_until > today + datetime.timedelta(days=180):
+        return with_flash("/staff/agreements",
+                          "Six months is the most this will extend by. A school that "
+                          "needs longer than that needs a conversation, not a longer "
+                          "window.", "error")
+    reason = request.field("reason", "").strip()
+    if not reason:
+        return with_flash("/staff/agreements",
+                          "Say why, so the audit log explains itself later.", "error")
+    conn = db.get_conn()
+    try:
+        estab = conn.execute("SELECT id, name, agreement_grace_until FROM establishments WHERE id=?",
+                             (request.params["establishment_id"],)).fetchone()
+        if not estab:
+            return Response("Establishment not found", status="404 Not Found")
+        conn.execute("UPDATE establishments SET agreement_grace_until=? WHERE id=?",
+                     (new_until.isoformat(), estab["id"]))
+        db.log_action(conn, user["id"], "extended_agreement_window", "establishment",
+                      estab["id"], "%s -> %s: %s" % (estab["agreement_grace_until"] or "none",
+                                                     new_until.isoformat(), reason))
+        conn.commit()
+    finally:
+        conn.close()
+    return with_flash("/staff/agreements",
+                      "%s now has until %s." % (estab["name"], new_until.isoformat()))
+
+
+@router.post("/staff/agreements/<establishment_id>/offline")
+def staff_agreement_offline(request):
+    """Records a school that signed its own paper agreement.
+
+    Without this, a trust insisting on its own template would be stuck behind a
+    gate it has every right to be past. Recorded as a separate method so the
+    two are never confused on the record.
+    """
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    estab_id = request.params["establishment_id"]
+    name = request.field("accepted_name", "").strip()
+    role_title = request.field("accepted_role", "").strip()
+    note = request.field("offline_note", "").strip()
+    signed_on = request.field("signed_on", "").strip()
+    if not name or not role_title or not note:
+        return with_flash("/staff/agreements",
+                          "Need the signatory's name, their role, and a note saying "
+                          "what was signed and where it is held.", "error")
+    try:
+        accepted_at = (datetime.date.fromisoformat(signed_on).isoformat()
+                       if signed_on else db.now())
+    except ValueError:
+        return with_flash("/staff/agreements",
+                          "Date signed must be a real date, as YYYY-MM-DD.", "error")
+    conn = db.get_conn()
+    try:
+        estab = conn.execute("SELECT id, name FROM establishments WHERE id=?",
+                             (estab_id,)).fetchone()
+        if not estab:
+            return Response("Establishment not found", status="404 Not Found")
+        conn.execute(
+            """INSERT INTO establishment_agreements
+                 (establishment_id, document_key, document_version, accepted_by,
+                  accepted_name, accepted_role, method, offline_note, recorded_by,
+                  accepted_at)
+               VALUES (?,?,?,NULL,?,?,'offline',?,?,?)""",
+            (estab["id"], DPA_DOC_KEY, _legal_doc_version(DPA_DOC_KEY) or "signed separately",
+             name, role_title, note, user["id"], accepted_at))
+        conn.execute("UPDATE establishments SET agreement_grace_until=NULL WHERE id=?",
+                     (estab["id"],))
+        db.log_action(conn, user["id"], "recorded_offline_agreement", "establishment",
+                      estab["id"], note)
+        conn.commit()
+    finally:
+        conn.close()
+    return with_flash("/staff/agreements",
+                      "Recorded a signed agreement for %s." % estab["name"])
+
+
+@router.get("/admin/data-agreement/pdf")
+def data_agreement_pdf(request):
+    """A copy of the agreement with this school's acceptance on the end, so the
+    school holds its own record rather than having to ask us for one."""
+    user, err = require(request, roles=["admin"])
+    if err:
+        return err
+    conn = db.get_conn()
+    try:
+        row = conn.execute(
+            """SELECT * FROM establishment_agreements
+               WHERE establishment_id=? AND document_key=?
+               ORDER BY id DESC LIMIT 1""",
+            (user["establishment_id"], DPA_DOC_KEY)).fetchone()
+        estab = conn.execute("SELECT name FROM establishments WHERE id=?",
+                             (user["establishment_id"],)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return with_flash("/admin/data-agreement",
+                          "Nothing has been accepted yet, so there is no copy to download.",
+                          "error")
+    blocks = _load_legal_docs().get(DPA_DOC_KEY) or []
+    if not blocks:
+        return with_flash("/admin/data-agreement",
+                          "The agreement text is unavailable right now.", "error")
+    path = pdfgen.agreement_pdf(user["establishment_id"],
+                                estab["name"] if estab else "",
+                                blocks, row,
+                                current_version=_legal_doc_version(DPA_DOC_KEY))
+    return pdf_response(path, "phil-data-processing-agreement.pdf", download=True)
 
 
 # --------------------------------------------------------------------- wsgi --

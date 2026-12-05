@@ -1346,5 +1346,411 @@
       "p",
       "Phil · structured support, real growth. This template must be adapted to your establishment's own policy and approved by your DSL and governing body before use. Phil accepts no responsibility for safeguarding outcomes; safeguarding action is, and remains, the establishment's own responsibility."
     ]
+  ],
+  "dpa": [
+    [
+      "p",
+      "PHIL · BEHAVIOUR MENTORING"
+    ],
+    [
+      "p",
+      "Data processing agreement"
+    ],
+    [
+      "p",
+      "Version 1.0, 5 December 2026"
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "1. The parties"
+    ],
+    [
+      "p",
+      "This agreement is between Phil Education Ltd, registered office 66 Paul Street, London, England, EC2A 4NA, registered with the Information Commissioner's Office under reference ZC228156 (“Phil”, “we”, “us”), and the school, academy, trust or other establishment that accepts it (“the School”, “you”)."
+    ],
+    [
+      "p",
+      "Contact for anything in this agreement: Alexander Socrates, hello@phileducation.co.uk."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "2. What this agreement is for"
+    ],
+    [
+      "p",
+      "UK GDPR Article 28(3) requires a written contract between a controller and anyone processing personal data on its behalf. This is that contract. It sits alongside Phil's Terms of Service and privacy policy, and where it differs from the Terms of Service on the processing of personal data, this agreement applies."
+    ],
+    [
+      "p",
+      "It must be in place before Phil processes any pupil information for the School. Phil will not allow pupil information to be entered for a school that has not accepted it."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "3. Who is controller and who is processor"
+    ],
+    [
+      "li",
+      "For pupil personal data, the School is the controller and Phil is the processor. The School decides why and how that data is processed; Phil processes it only on the School's instructions."
+    ],
+    [
+      "li",
+      "For account data about the adults who use Phil, their name, email address, role and login activity, Phil is the controller, because that data relates to the use of Phil's own service rather than to a pupil the School is responsible for."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "Pupils do not hold Phil accounts and never sign in. Every piece of pupil information in Phil is entered by the School's own staff as part of the School's existing pastoral work."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "4. The processing, in the detail Article 28(3) asks for"
+    ],
+    [
+      "li",
+      "Subject matter: providing a structured mentoring platform through which the School's staff deliver mentoring courses to pupils and record each session."
+    ],
+    [
+      "li",
+      "Duration: for as long as the School's subscription is active, plus the deletion period in section 13."
+    ],
+    [
+      "li",
+      "Nature and purpose: storing, organising, retrieving and presenting records the School's staff create; generating reports, summaries and certificates from them; and sending service emails to the School's staff. Nothing else."
+    ],
+    [
+      "li",
+      "Types of personal data about pupils: forename, surname, date of birth, year group, form class, enrolment and course history, session dates, engagement and recall ratings, the mentor's session notes and goals, anything the pupil writes into a resource, safeguarding flags and safeguarding notes, the reason a course was started, and certificates issued."
+    ],
+    [
+      "li",
+      "Types of personal data about adults: names, email addresses, roles, login activity, and, for linked parents and carers, their relationship to a pupil."
+    ],
+    [
+      "li",
+      "Categories of data subject: pupils at the School, the School's staff who use Phil, and parents and carers the School has linked to a pupil."
+    ],
+    [
+      "li",
+      "Special category data: session notes about a pupil's emotional or mental wellbeing may amount to special category data. Confirming an appropriate Article 9 condition for that processing is the School's responsibility as controller."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "5. Phil processes only on your instructions"
+    ],
+    [
+      "p",
+      "Phil processes the School's personal data only on the School's documented instructions. The School's ordinary use of the product is its instruction; anything beyond that must be given in writing to the contact above."
+    ],
+    [
+      "p",
+      "Phil will not process the School's pupil data for any purpose of its own. Phil does not sell personal data, does not share it with advertisers, does not use it to train any model or system, and does not read individual pupil records to understand product usage. Phil measures usage only in aggregate, such as how many sessions are recorded across all schools in a week."
+    ],
+    [
+      "p",
+      "If Phil is required by law to process beyond the School's instructions, Phil will tell the School first unless the law prohibits that. If Phil believes an instruction would breach data protection law, Phil will say so rather than carry it out silently."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "6. Confidentiality"
+    ],
+    [
+      "p",
+      "Everyone Phil authorises to process the School's data is bound by a duty of confidentiality. Phil staff can reach a School's records only in response to a specific support request from that School, and every such access is logged. Phil staff do not browse school data as routine monitoring."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "7. Security"
+    ],
+    [
+      "p",
+      "Phil takes the measures Article 32 requires, appropriate to the fact that this is information about children. In place now:"
+    ],
+    [
+      "li",
+      "Personal data is encrypted in transit and at rest."
+    ],
+    [
+      "li",
+      "Access follows involvement, not job title: a mentor sees only the pupils they mentor, an admin sees their own school, a parent or carer sees only their linked child, and nothing crosses between schools."
+    ],
+    [
+      "li",
+      "Two-factor authentication is required on every account that can see a pupil record."
+    ],
+    [
+      "li",
+      "Access to safeguarding-flagged records is logged, so the School can audit who viewed or exported one, and when."
+    ],
+    [
+      "li",
+      "Backups run daily and weekly, with an encrypted offsite copy held separately from the primary database."
+    ],
+    [
+      "li",
+      "Phil staff access to School data is limited to specific, logged support requests."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "These are tested rather than asserted, and Phil will give the School the current test dates on request. As at the version date of this agreement:"
+    ],
+    [
+      "li",
+      "Separation between schools, last tested 20 August 2026: two schools, every role, across fourteen routes. No data crossed between schools, and no legitimate access was broken."
+    ],
+    [
+      "li",
+      "What a parent account can reach, last tested 20 August 2026: every staff-written field was marked and then checked across nine routes, including inside generated PDFs. No staff-written content reached a parent account."
+    ],
+    [
+      "li",
+      "Backup restore, last proved 23 August 2026: a backup was restored and row counts across every table matched the state before the restore exactly."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "Phil re-runs the first two after any change to a part of the service that reads pupil data, and repeats the restore test at each annual review of this agreement and after any change of hosting."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "8. Sub-processors"
+    ],
+    [
+      "p",
+      "The School gives Phil general written authorisation to use the sub-processors listed below. Each is bound by a data processing agreement or equivalent terms."
+    ],
+    [
+      "li",
+      "Railway, for hosting and the database. Data at rest in EU West, Amsterdam, Netherlands."
+    ],
+    [
+      "li",
+      "Stripe, for card payments and invoicing. Phil does not store full card numbers."
+    ],
+    [
+      "li",
+      "Resend, for service email such as invitations, password resets and notifications."
+    ],
+    [
+      "li",
+      "Backblaze B2, for the encrypted offsite backup, held in Amsterdam."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "Phil will give the School at least 30 days' written notice before adding or replacing a sub-processor. The School may object within that period, and if the objection cannot be resolved the School may terminate without penalty and have its data returned and deleted under section 13."
+    ],
+    [
+      "p",
+      "Phil remains fully liable to the School for a sub-processor's performance of its data protection obligations."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "9. Where the data is, and transfers out of the UK"
+    ],
+    [
+      "p",
+      "Production data rests in EU West, Amsterdam. It was moved there from the United States on 20 August 2026 specifically so that UK pupil data would not be stored in the United States."
+    ],
+    [
+      "p",
+      "Stated plainly rather than left in the small print: Railway's own primary processing operations take place in the United States, even though the data rests in Amsterdam. Railway's data processing agreement with Phil is executed and provides the EU Standard Contractual Clauses together with the UK International Data Transfer Addendum, encryption at rest, and encrypted transport between its systems."
+    ],
+    [
+      "p",
+      "Any other transfer of personal data outside the UK or European Economic Area is made only under a safeguard recognised by UK GDPR."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "10. Helping you answer a request from a pupil, parent or carer"
+    ],
+    [
+      "p",
+      "Because pupils and parents deal with the School rather than with Phil, requests about pupil data should reach the School. If one reaches Phil instead, Phil will pass it to the School without undue delay and will not answer it itself unless the School asks Phil to."
+    ],
+    [
+      "p",
+      "Phil will help the School meet requests for access, rectification, erasure, restriction, portability and objection, including by exporting, correcting or removing records, at no extra charge."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "11. Personal data breaches"
+    ],
+    [
+      "p",
+      "If Phil becomes aware of a personal data breach affecting the School's data, Phil will notify the School without undue delay and in any event within 24 hours of becoming aware."
+    ],
+    [
+      "p",
+      "Phil's notice will describe what happened, the categories of data and roughly how many records are involved, the likely consequences, and what Phil has done and is doing about it. Phil will give the School whatever further information it needs as the picture becomes clearer."
+    ],
+    [
+      "p",
+      "Deciding whether to notify the Information Commissioner's Office or the people affected is the School's decision as controller. Phil will not make that notification on the School's behalf unless the School asks in writing."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "12. Helping you with impact assessments"
+    ],
+    [
+      "p",
+      "Phil will give the School the information it needs to carry out a data protection impact assessment and, where required, to consult the Information Commissioner's Office. A processor-side pack covering purposes, data categories, retention, security measures and their test dates, sub-processors and transfers is available on request, so the School only has to complete its own controller sections."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "13. Deletion and return"
+    ],
+    [
+      "p",
+      "While the subscription is active, the School can export its records from Phil at any time."
+    ],
+    [
+      "p",
+      "When the subscription ends, Phil deletes the School's pupil data within 90 days, having first offered an export. Deletion is deliberately not automatic: a subscription can lapse over a holiday because an invoice went unpaid, and pupil records should not be destroyed by a billing error nobody noticed. Phil flags a school that has passed the period and deletes on confirmation."
+    ],
+    [
+      "p",
+      "The School can ask for deletion sooner, for all of its data or for a named pupil, by writing to hello@phileducation.co.uk."
+    ],
+    [
+      "p",
+      "Phil keeps invoices, and the audit entry recording that a deletion happened, as its own legal and accounting records. Those contain no pupil information."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "14. Audit, and what you can ask to see"
+    ],
+    [
+      "p",
+      "Phil will make available the information needed to show that it is meeting Article 28, and will allow and contribute to an audit by the School or an auditor it appoints, on reasonable notice and no more than once a year, unless there has been a personal data breach or the Information Commissioner's Office requires otherwise."
+    ],
+    [
+      "p",
+      "In practice most questions are answered by this agreement, Phil's privacy policy, and the current test dates in section 7, which Phil will provide on request."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "15. Liability"
+    ],
+    [
+      "p",
+      "Each party remains responsible for its own compliance with data protection law and for its own acts and omissions."
+    ],
+    [
+      "p",
+      "Any financial limit on liability between the parties is the one set out in Phil's Terms of Service. Nothing in that limit, or anywhere in this agreement, excludes or limits liability that cannot lawfully be excluded or limited."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "16. How long this lasts, and changes to it"
+    ],
+    [
+      "p",
+      "This agreement applies for as long as Phil processes personal data on the School's behalf. The obligations on confidentiality, security and deletion continue afterwards for as long as Phil still holds any of that data."
+    ],
+    [
+      "p",
+      "If Phil revises this agreement, the School will be notified and asked to accept the new version, with time to read it first. A school that has already accepted an earlier version is given a period to review the new one rather than being interrupted without warning."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "17. How this is accepted"
+    ],
+    [
+      "p",
+      "This agreement is accepted in Phil by someone who confirms they are authorised to accept it on the School's behalf. Phil records their name, their role, the version they accepted, the date, and the account used. The School can download a copy of the accepted agreement from its admin area at any time."
+    ],
+    [
+      "p",
+      "A school or trust that would rather sign its own agreement, or its own version of this one, should email hello@phileducation.co.uk and Phil will record that instead."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "Phil · structured support, real growth."
+    ]
   ]
 }

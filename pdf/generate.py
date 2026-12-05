@@ -2407,6 +2407,41 @@ def resource_pack_pdf(course_num, course_title, items):
     return path
 
 
+def agreement_pdf(establishment_id, establishment_name, paras, acceptance,
+                  current_version=None):
+    """The agreement as a school accepted it, with the acceptance appended.
+
+    Written to a path of its own per establishment. legal_doc_pdf writes to one
+    shared file per document key, which is right for a public policy and wrong
+    here: two schools downloading at the same moment must never be able to
+    receive each other's acceptance page.
+    """
+    method = ("Accepted in Phil by the named person"
+              if acceptance["method"] == "in_app"
+              else "Signed separately and recorded by Phil")
+    # The document's closing tagline belongs at the end of the document, not
+    # stranded above an acceptance block, so it is dropped from this copy.
+    body = [b for b in paras
+            if not (len(b) > 1 and isinstance(b[1], str)
+                    and b[1].startswith("Phil \u00b7 structured support"))]
+    blocks = body + [
+        ["pagebreak", ""],
+        ["h1", "Acceptance"],
+        ["p", "Accepted on behalf of %s." % establishment_name],
+        ["p", "Name: %s" % acceptance["accepted_name"]],
+        ["p", "Role: %s" % acceptance["accepted_role"]],
+        ["p", "Date: %s" % acceptance["accepted_at"]],
+        ["p", "Version accepted: %s" % acceptance["document_version"]],
+        ["p", "Method: %s" % method],
+    ]
+    if current_version and current_version != acceptance["document_version"]:
+        blocks.append(["p",
+            "Note: the text above is the current edition. The version this "
+            "school accepted is the one named under Acceptance, and is held in "
+            "Phil's document archive."])
+    return legal_doc_pdf("agreement_%s" % establishment_id, blocks)
+
+
 def legal_doc_pdf(key, paras):
     path = os.path.join(PDF_DIR, f"legal_{key}.pdf")
     w, h = A4
@@ -2468,6 +2503,12 @@ def legal_doc_pdf(key, paras):
         text = _clean_pdf_text(text)
         if style == "blank":
             state["y"] -= 3 * mm
+            continue
+        if style == "pagebreak":
+            # Used by agreement_pdf so the acceptance block, the part a school
+            # files and may be asked to produce, always sits whole on a page of
+            # its own instead of splitting across two.
+            new_page()
             continue
         if style == "h1":
             if state["y"] < margin + 24 * mm:

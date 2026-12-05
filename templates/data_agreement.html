@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Data processing agreement - Phil{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block content %}
+{# Amber, never coral or red: those mean safeguarding everywhere else in Phil
+   and borrowing them here would blunt the one signal that must never be
+   ignored. The wording carries the urgency instead of the colour. #}
+<h1>Data processing agreement</h1>
+<p class="muted">Between {{ establishment_name }} and Phil Education Ltd.</p>
+
+{% if not state.active %}
+  <div class="agr-card agr-card--quiet">
+    <p><strong>Not published yet.</strong> There is no agreement to accept at the
+    moment. Nothing is blocked, and we will be in touch when it is ready.</p>
+  </div>
+
+{% elif state.accepted %}
+  <div class="agr-card agr-card--done">
+    <p><strong>Accepted.</strong> {{ state.accepted_at[:10] }}, by
+    {{ history[0].accepted_name }} ({{ history[0].accepted_role }}).</p>
+    <p class="agr-meta">Version accepted: {{ state.accepted_version }}</p>
+    <p><a class="btn btn-secondary" href="/admin/data-agreement/pdf">Download a copy</a></p>
+  </div>
+
+{% else %}
+  <div class="agr-card agr-card--todo">
+    {% if state.blocked %}
+      <p><strong>Pupil information entry is paused.</strong> Mentors at your
+      school can still see every record they already have, and nothing has been
+      deleted. Adding a pupil, starting a course and recording a session will
+      work again as soon as this is accepted.</p>
+    {% else %}
+      <p><strong>This needs accepting{% if state.days_left == 0 %} today{% elif state.days_left == 1 %} by tomorrow{% elif state.days_left %} within {{ state.days_left }} days{% endif %}.</strong>
+      Data protection law asks for this contract to be in place before we handle
+      pupil information on your behalf. Until it is accepted, your mentors can
+      carry on as normal{% if state.grace_until %}; from {{ state.grace_until }}, entering new pupil
+      information will pause{% endif %}.</p>
+    {% endif %}
+    {% if state.accepted_version %}
+      <p class="agr-meta">Your school accepted an earlier version
+      ({{ state.accepted_version }}). This is a newer one.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% if state.active %}
+<article class="doc">
+  <div class="doc-body">
+    {% for block in blocks %}
+      {% set tag = block[0] %}
+      {% set text = block[1] if block|length > 1 else '' %}
+      {%- if tag == 'h1' %}<h1 class="doc-h1">{{ text }}</h1>
+      {%- elif tag == 'h2' %}<h2 class="doc-h2">{{ text }}</h2>
+      {%- elif tag == 'li' %}<li class="doc-li">{{ text }}</li>
+      {%- elif tag == 'b' %}<div class="doc-space"></div>
+      {%- elif text %}<p class="doc-p">{{ text }}</p>
+      {%- endif %}
+    {% endfor %}
+  </div>
+</article>
+{% endif %}
+
+{% if state.active and not state.accepted %}
+<form method="post" action="/admin/data-agreement" class="agr-form">
+  <h2>Accept on behalf of {{ establishment_name }}</h2>
+  <div class="field">
+    <label for="accepted_name">Your full name</label>
+    <input type="text" id="accepted_name" name="accepted_name" required
+           value="{{ user.name }}" autocomplete="name">
+  </div>
+  <div class="field">
+    <label for="accepted_role">Your role at the school</label>
+    <input type="text" id="accepted_role" name="accepted_role" required
+           placeholder="Headteacher, business manager, data protection lead">
+    <div class="hint">Recorded so your school can show who agreed to this and in what capacity.</div>
+  </div>
+  <div class="agr-check">
+    <input type="checkbox" id="read" name="read" value="1" required>
+    <label for="read">I have read the agreement above.</label>
+  </div>
+  <div class="agr-check">
+    <input type="checkbox" id="authorised" name="authorised" value="1" required>
+    <label for="authorised">I am authorised to accept it on behalf of {{ establishment_name }}.</label>
+  </div>
+  <button class="btn btn-primary" type="submit">Accept the agreement</button>
+  <p class="agr-meta">If your school or trust would rather sign its own version,
+  email hello@phileducation.co.uk and we will record that instead, which lifts
+  this in the same way.</p>
+</form>
+{% endif %}
+
+{% if history %}
+<section class="agr-history">
+  <h2>Record of acceptance</h2>
+  <table class="table">
+    <thead><tr><th>Date</th><th>Accepted by</th><th>Role</th><th>How</th><th>Version</th></tr></thead>
+    <tbody>
+      {% for row in history %}
+      <tr>
+        <td>{{ row.accepted_at[:10] }}</td>
+        <td>{{ row.accepted_name }}</td>
+        <td>{{ row.accepted_role }}</td>
+        <td>{{ "In Phil" if row.method == 'in_app' else "Signed separately" }}</td>
+        <td class="agr-ver">{{ row.document_version }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<style>
+.agr-card{padding:16px 20px;border-radius:12px;margin:0 0 24px;}
+.agr-card p{margin:0 0 8px;font-size:14px;line-height:1.6;}
+.agr-card p:last-child{margin-bottom:0;}
+.agr-card--todo{background:var(--amber-light);border-left:4px solid var(--amber-fill);color:var(--ink);}
+.agr-card--done{background:var(--teal-light);border-left:4px solid var(--teal-dark);color:var(--ink);}
+.agr-card--quiet{background:var(--cream);border-left:4px solid var(--border);color:var(--muted);}
+.agr-meta{font-size:12.5px;color:var(--muted);}
+.doc{max-width:74ch;margin:0 0 28px;padding:20px 24px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;max-height:60vh;overflow-y:auto;}
+.doc-p{font-size:15px;line-height:1.7;color:var(--ink);margin:0 0 14px;text-wrap:pretty;}
+.doc-h1{font-size:20px;line-height:1.3;margin:28px 0 12px;letter-spacing:-.01em;}
+.doc-h1:first-child{margin-top:0;}
+.doc-h2{font-size:16.5px;line-height:1.35;margin:22px 0 8px;}
+.doc-li{font-size:15px;line-height:1.65;color:var(--ink);margin:0 0 8px 20px;
+  list-style:disc;display:list-item;}
+.doc-space{height:8px;}
+.agr-form{margin:0 0 32px;}
+.agr-check{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:14px;}
+.agr-check input{margin-top:3px;}
+.agr-history{margin:0 0 24px;}
+.agr-ver{font-size:12px;color:var(--muted);}
+@media (max-width:560px){ .doc{padding:16px;max-height:none;} }
+</style>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Data agreements - Phil{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Data agreements</h1>
+  {% if current_version and outstanding %}
+  <form method="post" action="/staff/agreements/remind-all">
+    <button class="btn btn-primary" type="submit">Chase all {{ outstanding }} outstanding</button>
+  </form>
+  {% endif %}
+</div>
+
+{# Amber and navy only. Coral and red mean safeguarding everywhere else in
+   Phil, and a commercial state must never borrow that signal. #}
+{% if not current_version %}
+<div class="agr-note agr-note--quiet">
+  <strong>No agreement published.</strong> There is no <code>dpa</code> document in
+  data/legal_docs.json yet, so nothing is being asked of any school and no school
+  is gated. Publish the agreement and this page starts working on the next request.
+</div>
+{% else %}
+<div class="agr-note">
+  <strong>Current version:</strong> {{ current_version }}
+  <span>A school is gated once its window has passed without accepting this version.
+  Chasing skips any school already emailed in the last {{ rechase_days }} days, so
+  pressing it twice does not send the same head three emails.</span>
+</div>
+{% endif %}
+
+<table class="table">
+  <thead>
+    <tr><th>School</th><th>Pupils</th><th>Status</th><th>Accepted</th><th>Last chased</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for e in establishments %}
+    <tr>
+      <td><a href="/staff/establishments/{{ e.id }}">{{ e.name }}</a></td>
+      <td>{{ e.pupils }}</td>
+      <td>
+        {% if e.state == 'accepted' %}<span class="agr-pill agr-pill--ok">Accepted</span>
+        {% elif e.state == 'due' %}<span class="agr-pill agr-pill--due">Due {{ e.agreement_grace_until }}</span>
+        {% elif e.state == 'blocked' %}<span class="agr-pill agr-pill--blocked">Gated</span>
+        {% else %}<span class="agr-pill agr-pill--quiet">Not asked</span>{% endif %}
+      </td>
+      <td>
+        {% if e.acceptance %}
+          {{ e.acceptance.accepted_name }}<br>
+          <span class="agr-sub">{{ e.acceptance.accepted_role }},
+          {{ e.acceptance.accepted_at[:10] }}{{ ", signed separately" if e.acceptance.method == 'offline' }}</span>
+        {% else %}
+          <span class="agr-sub">No record</span>
+        {% endif %}
+      </td>
+      <td>{% if e.last_reminder %}<span class="agr-sub">{{ e.last_reminder.sent_at[:10] }}</span>{% else %}<span class="agr-sub">Never</span>{% endif %}</td>
+      <td class="agr-actions">
+        {% if e.state in ['due', 'blocked'] %}
+        <form method="post" action="/staff/agreements/{{ e.id }}/remind">
+          <button class="btn btn-secondary btn-sm" type="submit">Send reminder</button>
+        </form>
+        {% endif %}
+        {% if e.state in ['due', 'blocked'] %}
+        <details class="agr-offline">
+          <summary>Extend</summary>
+          <form method="post" action="/staff/agreements/{{ e.id }}/extend">
+            <div class="field">
+              <label for="x{{ e.id }}">New deadline</label>
+              <input type="date" id="x{{ e.id }}" name="new_until" required>
+            </div>
+            <div class="field">
+              <label for="xr{{ e.id }}">Why</label>
+              <input type="text" id="xr{{ e.id }}" name="reason" required
+                     placeholder="Trust legal reviewing it, back to us in January">
+            </div>
+            <button class="btn btn-secondary btn-sm" type="submit">Extend</button>
+          </form>
+        </details>
+        {% endif %}
+        {% if e.state != 'accepted' %}
+        <details class="agr-offline">
+          <summary>Signed separately</summary>
+          <form method="post" action="/staff/agreements/{{ e.id }}/offline">
+            <div class="field">
+              <label for="n{{ e.id }}">Who signed</label>
+              <input type="text" id="n{{ e.id }}" name="accepted_name" required>
+            </div>
+            <div class="field">
+              <label for="r{{ e.id }}">Their role</label>
+              <input type="text" id="r{{ e.id }}" name="accepted_role" required>
+            </div>
+            <div class="field">
+              <label for="d{{ e.id }}">Date signed</label>
+              <input type="date" id="d{{ e.id }}" name="signed_on">
+            </div>
+            <div class="field">
+              <label for="o{{ e.id }}">What was signed, and where it is held</label>
+              <input type="text" id="o{{ e.id }}" name="offline_note" required
+                     placeholder="Trust's own DPA, countersigned copy in the Phil contracts folder">
+            </div>
+            <button class="btn btn-secondary btn-sm" type="submit">Record it</button>
+          </form>
+        </details>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<style>
+.agr-note{background:var(--teal-light);border-radius:10px;padding:12px 16px;
+  margin:0 0 20px;font-size:13.5px;line-height:1.6;color:var(--ink);}
+.agr-note--quiet{background:var(--cream);border:1px solid var(--border);color:var(--muted);}
+.agr-note span{display:block;color:var(--muted);margin-top:4px;}
+.agr-pill{display:inline-block;padding:3px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;white-space:nowrap;}
+.agr-pill--ok{background:var(--teal-light);color:var(--teal-darker);}
+.agr-pill--due{background:var(--amber-light);color:var(--amber-dark);}
+.agr-pill--blocked{background:var(--amber-fill);color:#fff;}
+.agr-pill--quiet{background:var(--cream);color:var(--muted);border:1px solid var(--border);}
+.agr-sub{font-size:12px;color:var(--muted);}
+.agr-actions{white-space:nowrap;}
+.agr-actions form{display:inline-block;margin:0 6px 4px 0;}
+.agr-offline{display:inline-block;vertical-align:top;}
+.agr-offline summary{font-size:12.5px;color:var(--teal-darker);cursor:pointer;}
+.agr-offline form{display:block;margin-top:10px;min-width:280px;white-space:normal;}
+.btn-sm{padding:5px 11px;font-size:12.5px;}
+</style>
+{% endblock %}

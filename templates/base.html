@@ -19,9 +19,15 @@
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/favicon.svg">
 <meta name="theme-color" content="#0F6E56">
+    <style>
+      .agr-banner{background:var(--amber-light);border-left:4px solid var(--amber-fill);
+        color:var(--ink);padding:12px 16px;border-radius:10px;margin:0 0 18px;
+        font-size:13.5px;line-height:1.6;}
+      .agr-banner a{color:var(--teal-darker);font-weight:600;}
+    </style>
 </head>
 <body>
-{% from "_icons.html" import icon_home, icon_users, icon_book, icon_chart, icon_message_circle, icon_bell, icon_help_circle, icon_building %}
+{% from "_icons.html" import icon_home, icon_users, icon_book, icon_chart, icon_message_circle, icon_bell, icon_help_circle, icon_building, icon_file_text %}
 {% set is_app_shell = user and user.role in ['admin', 'mentor', 'parent_carer', 'phil_staff'] %}
 {% set shell_home = {'admin': '/admin', 'mentor': '/mentor', 'parent_carer': '/parent', 'phil_staff': '/staff'}.get(user.role) if user else none %}
 {% set shell_sub = {'admin': establishment.name if establishment else 'Admin', 'mentor': establishment.name if establishment else 'Mentor', 'parent_carer': 'Parent/carer', 'phil_staff': 'Phil staff'}.get(user.role) if user else '' %}
@@ -48,6 +54,7 @@
       <a class="app-sidebar-item" href="/staff/establishments">{{ icon_building() }}<span>Establishments</span></a>
       <a class="app-sidebar-item" href="/staff/mentors">{{ icon_users() }}<span>Mentors</span></a>
       <a class="app-sidebar-item" href="/courses">{{ icon_book() }}<span>Courses</span></a>
+      <a class="app-sidebar-item" href="/staff/agreements">{{ icon_file_text() }}<span>Data agreements</span></a>
       <a class="app-sidebar-item" href="/staff/course-requests">{{ icon_message_circle() }}<span>Course requests</span></a>
       <a class="app-sidebar-item" href="/staff/support">{{ icon_message_circle() }}<span>Support</span></a>
       {% endif %}
@@ -107,6 +114,23 @@
     <div class="wrap {% block wrapclass %}{% endblock %}">
       {% if flash %}
         <div class="flash flash-{{ flash.kind }}">{{ flash.message }}</div>
+      {% endif %}
+      {#- The data processing agreement, shown on every page until it is
+          accepted. Amber, not coral: coral means safeguarding in Phil and must
+          keep meaning only that. -#}
+      {% set agr = agreement_banner(user) %}
+      {% if agr %}
+        <div class="agr-banner">
+          {% if agr.blocked %}
+            <strong>Pupil information entry is paused.</strong>
+            Your school's data processing agreement needs accepting. Records
+            already in Phil are untouched and still visible.
+          {% else %}
+            <strong>Action needed{% if agr.days_left == 0 %} today{% elif agr.days_left == 1 %} by tomorrow{% elif agr.days_left %} within {{ agr.days_left }} days{% endif %}.</strong>
+            Your school's data processing agreement has not been accepted yet.
+          {% endif %}
+          <a href="/admin/data-agreement">Read and accept it</a>
+        </div>
       {% endif %}
       {% block content %}{% endblock %}
     </div>
