@@ -1258,6 +1258,16 @@ def agreement_state(user):
         estab = conn.execute(
             "SELECT agreement_grace_until FROM establishments WHERE id=?",
             (user["establishment_id"],)).fetchone()
+    except Exception as exc:  # noqa: BLE001
+        # The table or column is missing, which means the code deployed before
+        # migrate_dpa_acceptance.py was run. This function is called from
+        # base.html on EVERY page an admin loads, so letting it raise would turn
+        # a forgotten migration into a site-wide outage. Fail open and dormant:
+        # a gate that is briefly not enforcing is a known gap someone is already
+        # fixing, while a school locked out of its own pupils by a 500 is an
+        # emergency. The warning in the log says which it is.
+        print("[agreement] gate dormant, migration not run yet: %s" % exc)
+        return state
     finally:
         conn.close()
     if row:
