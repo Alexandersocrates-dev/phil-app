@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Record of processing - Phil{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Record of processing</h1>
+  <a class="btn btn-primary" href="/staff/ropa/pdf">Download the PDF</a>
+</div>
+
+<div class="ropa-note">
+  <p>Phil's own record under UK GDPR Article 30(2), required because the
+  processing is continuous, concerns children, and can include wellbeing notes,
+  so the small-organisation exemption does not apply.</p>
+  <p>It is generated from live records every time this page loads, so it cannot
+  go stale when a school joins or leaves. If the ICO asks for it, this is the
+  answer.</p>
+</div>
+
+{% if missing %}
+<div class="ropa-warn">
+  <strong>{{ missing }} active school{{ '' if missing == 1 else 's' }} with no Article 28 contract on record.</strong>
+  They appear in section 2 marked as such. A record that shows the gap is still
+  better than one that hides it, but this is the thing to close.
+  <a href="/staff/agreements">Open data agreements</a>
+</div>
+{% endif %}
+
+<article class="doc">
+  <div class="doc-body">
+    {% for block in blocks %}
+      {% set tag = block[0] %}
+      {% set text = block[1] if block|length > 1 else '' %}
+      {%- if tag == 'h1' %}<h1 class="doc-h1">{{ text }}</h1>
+      {%- elif tag == 'h2' %}<h2 class="doc-h2">{{ text }}</h2>
+      {%- elif tag == 'li' %}<li class="doc-li">{{ text }}</li>
+      {%- elif tag == 'b' %}<div class="doc-space"></div>
+      {%- elif text %}<p class="doc-p">{{ text }}</p>
+      {%- endif %}
+    {% endfor %}
+  </div>
+</article>
+
+<style>
+.ropa-note{background:var(--cream);border:1px solid var(--border);border-radius:10px;
+  padding:14px 18px;margin:0 0 18px;}
+.ropa-note p{font-size:13.5px;line-height:1.6;color:var(--muted);margin:0 0 8px;}
+.ropa-note p:last-child{margin:0;}
+.ropa-warn{background:var(--amber-light);border-left:4px solid var(--amber-fill);
+  border-radius:10px;padding:12px 16px;margin:0 0 18px;font-size:13.5px;line-height:1.6;}
+.ropa-warn a{color:var(--teal-darker);font-weight:600;}
+.doc{max-width:74ch;margin:0;padding:20px 24px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;}
+.doc-p{font-size:14.5px;line-height:1.7;color:var(--ink);margin:0 0 12px;}
+.doc-h1{font-size:18px;line-height:1.3;margin:26px 0 10px;}
+.doc-h1:first-child{margin-top:0;}
+.doc-li{font-size:14.5px;line-height:1.65;color:var(--ink);margin:0 0 8px 20px;
+  list-style:disc;display:list-item;}
+.doc-space{height:8px;}
+</style>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Breach log - Phil{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Personal data breaches</h1>
+</div>
+
+{# The procedure lives on the same page as the form, because a procedure filed
+   somewhere else is a procedure nobody reads at the moment it is needed. #}
+<section class="br-proc">
+  <h2>What to do, in this order</h2>
+  <ol>
+    {% for title, detail in steps %}
+    <li><strong>{{ title }}.</strong> {{ detail }}</li>
+    {% endfor %}
+  </ol>
+  <p class="br-foot">Section 11 of the data processing agreement commits Phil to
+  telling an affected school within 24 hours of becoming aware. Article 33(5)
+  requires every breach to be documented, including ones judged not notifiable,
+  because the judgement is the part that has to be evidenced later.</p>
+</section>
+
+<section class="card br-form">
+  <h2>Open a log entry</h2>
+  <p class="muted">Only the time and a summary are needed to start. Fill in the rest as it becomes clear.</p>
+  <form method="post" action="/staff/breaches">
+    <div class="field">
+      <label for="discovered_at">When it was noticed</label>
+      <input type="datetime-local" id="discovered_at" name="discovered_at">
+      <div class="hint">Left blank, this is recorded as now.</div>
+    </div>
+    <div class="field">
+      <label for="summary">What happened</label>
+      <input type="text" id="summary" name="summary" required
+             placeholder="What went wrong, as plainly as possible">
+    </div>
+    <div class="field">
+      <label for="establishment_id">School affected</label>
+      <select id="establishment_id" name="establishment_id">
+        <option value="">Not known yet, or more than one</option>
+        {% for s in schools %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="categories">Categories of data</label>
+      <input type="text" id="categories" name="categories"
+             placeholder="Pupil session notes, staff email addresses">
+    </div>
+    <div class="field">
+      <label for="approx_records">Roughly how many records</label>
+      <input type="text" id="approx_records" name="approx_records" placeholder="Approximate is fine">
+    </div>
+    <div class="field">
+      <label for="effects">Likely consequences</label>
+      <input type="text" id="effects" name="effects">
+    </div>
+    <div class="field">
+      <label for="remedial">What has been done</label>
+      <input type="text" id="remedial" name="remedial">
+    </div>
+    <div class="field">
+      <label for="decision">Assessment</label>
+      <input type="text" id="decision" name="decision"
+             placeholder="Whether it is notifiable, and the reasoning either way">
+    </div>
+    <button class="btn btn-primary" type="submit">Open the entry</button>
+  </form>
+</section>
+
+<section class="br-log">
+  <h2>The log</h2>
+  {% if not entries %}
+    <p class="muted">Nothing recorded. That is the right state, and it stops being
+    evidence of anything the moment something happens and is not entered here.</p>
+  {% else %}
+  <table class="table">
+    <thead><tr><th>Reference</th><th>Noticed</th><th>School</th><th>What happened</th><th>School told</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.reference }}</td>
+        <td>{{ e.discovered_at[:16]|replace('T', ' ') }}</td>
+        <td>{{ e.school or 'Not recorded' }}</td>
+        <td>{{ e.summary }}{% if e.decision %}<br><span class="br-sub">{{ e.decision }}</span>{% endif %}</td>
+        <td>
+          {% if e.controller_notified_at %}
+            {{ e.controller_notified_at[:16]|replace('T', ' ') }}
+          {% else %}
+            <form method="post" action="/staff/breaches/{{ e.id }}/notified">
+              <input type="datetime-local" name="notified_at" class="br-when">
+              <button class="btn btn-secondary btn-sm" type="submit">Record</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+<style>
+.br-proc{background:var(--cream);border:1px solid var(--border);border-radius:12px;
+  padding:16px 22px;margin:0 0 20px;}
+.br-proc h2{font-size:16px;margin:0 0 10px;}
+.br-proc ol{margin:0;padding-left:20px;}
+.br-proc li{font-size:13.5px;line-height:1.65;color:var(--ink);margin:0 0 8px;}
+.br-foot{font-size:12.5px;line-height:1.6;color:var(--muted);margin:12px 0 0;}
+.br-form{margin:0 0 24px;padding:16px 22px;}
+.br-form h2{font-size:16px;margin:0 0 4px;}
+.br-log h2{font-size:16px;margin:0 0 10px;}
+.br-sub{font-size:12px;color:var(--muted);}
+.br-when{max-width:190px;}
+</style>
+{% endblock %}

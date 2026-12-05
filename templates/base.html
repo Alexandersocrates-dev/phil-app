@@ -27,7 +27,7 @@
     </style>
 </head>
 <body>
-{% from "_icons.html" import icon_home, icon_users, icon_book, icon_chart, icon_message_circle, icon_bell, icon_help_circle, icon_building, icon_file_text %}
+{% from "_icons.html" import icon_home, icon_users, icon_book, icon_chart, icon_message_circle, icon_bell, icon_help_circle, icon_building, icon_file_text, icon_list, icon_shield %}
 {% set is_app_shell = user and user.role in ['admin', 'mentor', 'parent_carer', 'phil_staff'] %}
 {% set shell_home = {'admin': '/admin', 'mentor': '/mentor', 'parent_carer': '/parent', 'phil_staff': '/staff'}.get(user.role) if user else none %}
 {% set shell_sub = {'admin': establishment.name if establishment else 'Admin', 'mentor': establishment.name if establishment else 'Mentor', 'parent_carer': 'Parent/carer', 'phil_staff': 'Phil staff'}.get(user.role) if user else '' %}
@@ -55,6 +55,8 @@
       <a class="app-sidebar-item" href="/staff/mentors">{{ icon_users() }}<span>Mentors</span></a>
       <a class="app-sidebar-item" href="/courses">{{ icon_book() }}<span>Courses</span></a>
       <a class="app-sidebar-item" href="/staff/agreements">{{ icon_file_text() }}<span>Data agreements</span></a>
+      <a class="app-sidebar-item" href="/staff/ropa">{{ icon_list() }}<span>Record of processing</span></a>
+      <a class="app-sidebar-item" href="/staff/breaches">{{ icon_shield() }}<span>Breach log</span></a>
       <a class="app-sidebar-item" href="/staff/course-requests">{{ icon_message_circle() }}<span>Course requests</span></a>
       <a class="app-sidebar-item" href="/staff/support">{{ icon_message_circle() }}<span>Support</span></a>
       {% endif %}

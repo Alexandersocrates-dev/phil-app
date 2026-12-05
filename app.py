@@ -9301,6 +9301,260 @@ def _dpia_pack_blocks(school_name):
     ]
 
 
+def _ropa_blocks(conn):
+    """Phil's record of processing under Article 30(2).
+
+    Generated from the live list of schools rather than maintained by hand. A
+    record that has to be remembered after every new customer is a record that
+    is wrong within a term, and the one time it matters is when the ICO asks
+    for it, which is exactly when nobody has time to reconstruct it.
+
+    Article 30(5) exempts small organisations, but only where the processing is
+    occasional, carries no risk to rights and freedoms, and involves no special
+    category data. Phil's is continuous, concerns children, and can include
+    wellbeing notes. The exemption does not apply, so this is required.
+    """
+    schools = conn.execute(
+        """SELECT e.id, e.name, e.status, e.created_at,
+                  (SELECT COUNT(*) FROM pupils p WHERE p.establishment_id = e.id) AS pupils
+           FROM establishments e WHERE e.type='school' ORDER BY e.name""").fetchall()
+    blocks = [
+        ["p", "PHIL \u00b7 BEHAVIOUR MENTORING"],
+        ["p", "Record of processing activities"],
+        ["p", "Processor's record under UK GDPR Article 30(2), %s"
+              % datetime.date.today().strftime("%d %B %Y")],
+        ["b", ""],
+        ["h1", "1. The processor"],
+        ["li", "Phil Education Ltd, company number %s, registered office %s."
+               % (PHIL_COMPANY_NUMBER, PHIL_REGISTERED_OFFICE)],
+        ["li", "ICO registration %s, registered %s." % (ICO_REFERENCE, ASSURANCE["ico_registered"])],
+        ["li", "Data protection contact: Alexander Socrates, hello@phileducation.co.uk. "
+               "No formal Data Protection Officer is appointed; the assessment and its "
+               "reasoning are recorded in the retention policy and reviewed as Phil grows."],
+        ["li", "No representative is appointed under Article 27: Phil Education Ltd is "
+               "established in the United Kingdom."],
+        ["b", ""],
+        ["h1", "2. The controllers Phil processes for"],
+    ]
+    if not schools:
+        blocks.append(["p", "No establishments on record."])
+    for row in schools:
+        agreed = conn.execute(
+            """SELECT accepted_at, document_version, accepted_name FROM establishment_agreements
+               WHERE establishment_id=? AND document_key=? ORDER BY id DESC LIMIT 1""",
+            (row["id"], DPA_DOC_KEY)).fetchone()
+        admin = conn.execute(
+            """SELECT name, email FROM users WHERE establishment_id=? AND role='admin'
+               AND status='active' ORDER BY id LIMIT 1""", (row["id"],)).fetchone()
+        contact = ("%s, %s" % (admin["name"], admin["email"])) if admin else "no active admin on record"
+        if agreed:
+            terms = "Article 28 contract accepted %s (%s), by %s" % (
+                agreed["accepted_at"][:10], agreed["document_version"], agreed["accepted_name"])
+        else:
+            terms = "NO ARTICLE 28 CONTRACT ON RECORD"
+        blocks.append(["li", "%s. Status %s, on Phil since %s, %d pupil record(s). "
+                             "Contact: %s. %s."
+                             % (row["name"], row["status"], row["created_at"][:10],
+                                row["pupils"], contact, terms)])
+    blocks += [
+        ["b", ""],
+        ["h1", "3. Categories of processing carried out for each controller"],
+        ["p", "The same categories apply to every controller; Phil runs one service and "
+              "does not vary the processing between schools."],
+        ["li", "Creating and maintaining pupil records: name, date of birth, year and form group."],
+        ["li", "Recording mentoring sessions: dates, engagement and recall ratings, mentor "
+               "notes and goals, pupil written work, safeguarding flags and notes, and the "
+               "reason a course was started."],
+        ["li", "Generating reports, course summaries and certificates from those records."],
+        ["li", "Holding account data for the controller's staff, and for parents and carers "
+               "the controller has linked to a pupil."],
+        ["li", "Sending service email to the controller's staff: invitations, password "
+               "resets, notifications."],
+        ["li", "Retaining and then deleting records in line with the controller's "
+               "instructions and the 90-day period in the agreement."],
+        ["li", "No profiling, no automated decision-making, no marketing to pupils or "
+               "families, and no use of any controller's data to train any model."],
+        ["b", ""],
+        ["h1", "4. Transfers to third countries, and the safeguards"],
+        ["li", "Production data rests in EU West, Amsterdam, Netherlands, moved there from "
+               "the United States on %s." % ASSURANCE["eu_migration"]],
+        ["li", "Railway (hosting): Railway's primary processing operations take place in the "
+               "United States. Safeguard: EU Standard Contractual Clauses with the UK "
+               "International Data Transfer Addendum, executed, plus encryption at rest and "
+               "encrypted transport."],
+        ["li", "Stripe (payments and invoicing): transfers under the provider's own "
+               "UK GDPR-recognised safeguards. No pupil data."],
+        ["li", "Resend (service email): transfers under the provider's own UK GDPR-recognised "
+               "safeguards. Staff names and email addresses only, no pupil data."],
+        ["li", "Backblaze B2 (encrypted offsite backup): bucket held in Amsterdam."],
+        ["b", ""],
+        ["h1", "5. Security measures"],
+        ["li", "Encryption of personal data in transit and at rest."],
+        ["li", "Role-based access that follows involvement rather than job title: a mentor "
+               "sees only the pupils they mentor, an admin only their own school, a parent "
+               "only their linked child, and nothing crosses between schools."],
+        ["li", "Two-factor authentication required on every account that can reach a pupil record."],
+        ["li", "Logging of access to, and export of, safeguarding-flagged records."],
+        ["li", "Phil staff access only in response to a specific, logged support request."],
+        ["li", "Daily and weekly backups plus an encrypted offsite copy held separately from "
+               "the primary database."],
+        ["li", "Restoration tested rather than assumed: last proved %s." % ASSURANCE["backup_restore"]],
+        ["li", "Separation between schools last proved %s; the boundary around parent "
+               "accounts last proved %s. Both are re-run after any change to a part of the "
+               "service that reads pupil data."
+               % (ASSURANCE["tenant_isolation"], ASSURANCE["parent_disclosure"])],
+        ["li", "A contract meeting Article 28(3) is required before any pupil data can be "
+               "entered for a school, enforced by the product rather than by procedure."],
+        ["b", ""],
+        ["p", "Maintained by Phil Education Ltd. Generated from live records, so it is "
+              "current as at the date above."],
+    ]
+    return blocks
+
+
+@router.get("/staff/ropa")
+def staff_ropa(request):
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    conn = db.get_conn()
+    try:
+        blocks = _ropa_blocks(conn)
+        missing = conn.execute(
+            """SELECT COUNT(*) AS c FROM establishments e
+               WHERE e.type='school' AND e.status='active'
+                 AND NOT EXISTS (SELECT 1 FROM establishment_agreements a
+                                 WHERE a.establishment_id=e.id AND a.document_key=?)""",
+            (DPA_DOC_KEY,)).fetchone()["c"]
+    finally:
+        conn.close()
+    return render("staff_ropa.html", user=user, blocks=blocks, missing=missing,
+                  flash=flash_from_query(request))
+
+
+@router.get("/staff/ropa/pdf")
+def staff_ropa_pdf(request):
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    conn = db.get_conn()
+    try:
+        blocks = _ropa_blocks(conn)
+    finally:
+        conn.close()
+    path = pdfgen.legal_doc_pdf("ropa", blocks)
+    return pdf_response(path, "phil-record-of-processing.pdf", download=True)
+
+
+# ------------------------------------------------------ breaches, if any --
+
+# The order these are worked through, written down before anything happens
+# rather than improvised at eleven at night when something has.
+BREACH_STEPS = [
+    ("Contain it", "Stop it getting worse before working out how bad it is. "
+                   "Suspend the account, revoke the key, take the route offline."),
+    ("Open a log entry now", "Below, with whatever is known. An entry opened at the "
+                             "time and corrected later is evidence; one written up "
+                             "afterwards from memory is not."),
+    ("Work out whose data and how much", "Which schools, which categories, roughly how "
+                                         "many records. Approximate is fine and expected."),
+    ("Tell each affected school within 24 hours", "The agreement promises this. Say what "
+                                                  "happened, the categories and rough "
+                                                  "numbers, the likely consequences, and "
+                                                  "what has been done. Record the time it "
+                                                  "was sent."),
+    ("Leave the ICO decision to the school", "They are the controller. Phil does not "
+                                             "notify the ICO or the people affected on "
+                                             "their behalf unless they ask in writing."),
+    ("Record the outcome", "Including a decision that it was not notifiable, and why. "
+                           "That reasoning is the part that has to be evidenced later."),
+]
+
+
+@router.get("/staff/breaches")
+def staff_breaches(request):
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    conn = db.get_conn()
+    try:
+        entries = conn.execute(
+            """SELECT b.*, e.name AS school FROM breach_log b
+               LEFT JOIN establishments e ON e.id = b.establishment_id
+               ORDER BY b.discovered_at DESC, b.id DESC""").fetchall()
+        schools = conn.execute(
+            "SELECT id, name FROM establishments WHERE type='school' ORDER BY name").fetchall()
+    finally:
+        conn.close()
+    return render("staff_breaches.html", user=user, entries=entries, schools=schools,
+                  steps=BREACH_STEPS, flash=flash_from_query(request))
+
+
+@router.post("/staff/breaches")
+def staff_breach_record(request):
+    """Opens a log entry. Deliberately forgiving about what is known yet.
+
+    Only the discovery time and a summary are required. Everything else can be
+    filled in as the picture clears, because the alternative is someone
+    deciding to come back to it later and never doing so.
+    """
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    summary = request.field("summary", "").strip()
+    discovered = request.field("discovered_at", "").strip()
+    if not summary:
+        return with_flash("/staff/breaches", "Say what happened, even roughly.", "error")
+    if not discovered:
+        discovered = db.now()
+    estab_id = request.field("establishment_id", "").strip() or None
+    conn = db.get_conn()
+    try:
+        seq = conn.execute("SELECT COUNT(*) AS c FROM breach_log").fetchone()["c"] + 1
+        reference = "PHL-BR-%04d" % seq
+        conn.execute(
+            """INSERT INTO breach_log
+                 (reference, discovered_at, establishment_id, summary, categories,
+                  approx_records, effects, remedial, decision, recorded_by, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            (reference, discovered, estab_id, summary,
+             request.field("categories", "").strip(),
+             request.field("approx_records", "").strip(),
+             request.field("effects", "").strip(),
+             request.field("remedial", "").strip(),
+             request.field("decision", "").strip(),
+             user["id"], db.now()))
+        db.log_action(conn, user["id"], "recorded_data_breach", "breach_log", None, reference)
+        conn.commit()
+    finally:
+        conn.close()
+    return with_flash("/staff/breaches",
+                      "Logged as %s. Tell every affected school within 24 hours, then "
+                      "come back and record when you did." % reference)
+
+
+@router.post("/staff/breaches/<entry_id>/notified")
+def staff_breach_notified(request):
+    user, err = require(request, roles=["phil_staff"])
+    if err:
+        return err
+    when = request.field("notified_at", "").strip() or db.now()
+    conn = db.get_conn()
+    try:
+        entry = conn.execute("SELECT reference FROM breach_log WHERE id=?",
+                             (request.params["entry_id"],)).fetchone()
+        if not entry:
+            return Response("Entry not found", status="404 Not Found")
+        conn.execute("UPDATE breach_log SET controller_notified_at=? WHERE id=?",
+                     (when, request.params["entry_id"]))
+        db.log_action(conn, user["id"], "breach_controller_notified", "breach_log",
+                      request.params["entry_id"], entry["reference"])
+        conn.commit()
+    finally:
+        conn.close()
+    return with_flash("/staff/breaches", "Recorded that the school was told.")
+
+
 @router.get("/admin/dpia-pack")
 def dpia_pack_pdf(request):
     """The processor-side pack section 12 of the agreement promises.
