@@ -9011,6 +9011,11 @@ _LEGAL_DOC_ROUTES = {
     # text, but nobody should have to sign in to a product to read the contract
     # that governs whether they may use it.
     "data-processing-agreement": ("dpa", "phil-data-processing-agreement.pdf"),
+    "retention-policy": ("retention_policy", "phil-data-retention-policy.pdf"),
+    # Public and linkable so a school can point its own privacy information at
+    # it rather than copying chunks of it into their own and letting the two
+    # drift apart.
+    "information-for-parents": ("parent_privacy_notice", "phil-information-for-parents.pdf"),
 }
 
 
@@ -9026,6 +9031,14 @@ _LEGAL_DOC_META = {
     "terms-of-service": (
         "Terms of service",
         "The terms on which schools and independent mentors use Phil."),
+    "retention-policy": (
+        "Data retention policy",
+        "How long Phil keeps each kind of information, who decides, how deletion "
+        "works, and why it is not automatic."),
+    "information-for-parents": (
+        "Information for parents and carers",
+        "What Phil holds about a pupil, what a parent can and cannot see and why, "
+        "and who to ask about it."),
     "data-processing-agreement": (
         "Data processing agreement",
         "The contract between Phil and a school covering how pupil data is "

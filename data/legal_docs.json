@@ -1752,5 +1752,381 @@
       "p",
       "Phil · structured support, real growth."
     ]
+  ],
+  "retention_policy": [
+    [
+      "p",
+      "PHIL · BEHAVIOUR MENTORING"
+    ],
+    [
+      "p",
+      "Data retention policy"
+    ],
+    [
+      "p",
+      "Version 1.0, 7 December 2026"
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "1. What this covers"
+    ],
+    [
+      "p",
+      "How long Phil keeps each kind of personal data, who decides, and how it is deleted. It applies to Phil Education Ltd (company number 17397188, registered office 66 Paul Street, London, England, United Kingdom, EC2A 4NA, ICO reference ZC228156) and sits alongside Phil's privacy policy and the data processing agreement signed with each school."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "2. Who decides how long pupil data is kept"
+    ],
+    [
+      "p",
+      "The school does. It is the controller for its pupils' data, and Phil keeps that data in line with the school's own retention schedule for pastoral records. Phil does not impose a shorter period on a school that wants to keep records longer, and does not keep them after a school tells Phil to delete them."
+    ],
+    [
+      "p",
+      "What Phil sets is a backstop for when a school stops using Phil altogether."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "3. The periods"
+    ],
+    [
+      "li",
+      "Pupil records, while a subscription is active: as long as the school instructs. The school can delete any pupil's records at any time by asking."
+    ],
+    [
+      "li",
+      "Pupil records, after a subscription ends: deleted within 90 days, after Phil has offered the school an export."
+    ],
+    [
+      "li",
+      "Account data for staff (name, email, role): kept while the account is active, and for a limited period afterwards to meet legal and accounting obligations."
+    ],
+    [
+      "li",
+      "Parent and carer data: kept while the link to a pupil is active, and removed with that pupil's records."
+    ],
+    [
+      "li",
+      "The log of who viewed or exported a safeguarding-flagged record: kept for as long as the pupil's records are kept, because its purpose is to let a school audit access to those records."
+    ],
+    [
+      "li",
+      "Invoices and billing records: six years, as HMRC requires. These hold the school's billing contact, not pupil data."
+    ],
+    [
+      "li",
+      "The audit log entry recording that a deletion happened: kept. It records that data was deleted and when, not what the data was."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "4. How deletion actually works"
+    ],
+    [
+      "p",
+      "Deletion is carried out by a script that removes every record belonging to an establishment across all of the tables that hold them, including pupils, enrolments, session records, the pupils' own written work, certificates, parent links and generated PDF files. Doing this by hand across that many tables is how something gets left behind."
+    ],
+    [
+      "p",
+      "It runs as a dry run by default, printing exactly what would be removed, and deletes nothing until it is confirmed and the establishment's name typed. The same function is available to Phil staff in the console; a school's own admin cannot trigger it."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "5. Why deletion is not automatic"
+    ],
+    [
+      "p",
+      "A daily check flags any school whose subscription ended more than 90 days ago, and deletion then happens on confirmation rather than by itself."
+    ],
+    [
+      "p",
+      "This is deliberate. A subscription can lapse over a school holiday because an invoice went unpaid, and pupil records should not be destroyed by a billing error that nobody saw. The cost of a short delay is small; the cost of deleting a school's pastoral records by accident cannot be undone."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "6. Backups"
+    ],
+    [
+      "p",
+      "Stated plainly, because retention policies often leave it out: deleted data persists in backups until those backups age out."
+    ],
+    [
+      "p",
+      "Backups run daily and weekly with roughly a week's retention, plus an encrypted offsite copy held separately from the primary database. So a record deleted today is gone from the live system immediately and from the backups within about a week. Backups are never used to restore an individual record, only to recover the whole database after a failure."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "7. Special category data"
+    ],
+    [
+      "p",
+      "Session notes touching on a pupil's emotional or mental wellbeing can amount to special category data. On registering with the Information Commissioner's Office on 20 August 2026, Phil answered that it does not carry out large-scale processing of special category data: it is not a core activity, the data is entered by school staff as part of ordinary pastoral work rather than gathered by Phil, and at the time there was a single establishment."
+    ],
+    [
+      "p",
+      "That answer is recorded here so it can be revisited rather than assumed. It is reviewed as Phil grows, and would be revisited well before the scale of processing could reasonably be called large."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "8. Review"
+    ],
+    [
+      "p",
+      "This policy is reviewed every year, and after any change of hosting, sub-processor or deletion mechanism. At each review Phil also repeats the backup restore test, so that the answer to “do your backups work” is always a date rather than an assumption. The restore was last proved on 23 August 2026."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "Questions: Alexander Socrates, hello@phileducation.co.uk."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "Phil · structured support, real growth."
+    ]
+  ],
+  "parent_privacy_notice": [
+    [
+      "p",
+      "PHIL · BEHAVIOUR MENTORING"
+    ],
+    [
+      "p",
+      "Information for parents and carers"
+    ],
+    [
+      "p",
+      "Version 1.0, 7 December 2026"
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "What Phil is"
+    ],
+    [
+      "p",
+      "Phil is a tool your child's school uses to run mentoring sessions and keep a record of them. A member of school staff delivers the sessions and writes up what happened afterwards."
+    ],
+    [
+      "p",
+      "The school decides what is recorded and why. Phil Education Ltd only stores and presents those records on the school's behalf. In data protection terms the school is the data controller and Phil is the processor, which means the school is the right first point of contact for any question about your child's information."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "What is held about your child"
+    ],
+    [
+      "li",
+      "Their name, date of birth, year group and form class."
+    ],
+    [
+      "li",
+      "Which mentoring courses they are doing and how far through they are."
+    ],
+    [
+      "li",
+      "A record of each session: the date, how they engaged, what they remembered from last time, a goal, and the mentor's notes."
+    ],
+    [
+      "li",
+      "Anything your child writes themselves during a session."
+    ],
+    [
+      "li",
+      "Any safeguarding concern the mentor records, and the reason the course was started."
+    ],
+    [
+      "li",
+      "Certificates they have been awarded."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "Your child does not use Phil"
+    ],
+    [
+      "p",
+      "Pupils have no account and never sign in. Everything held about your child was typed by a member of school staff. Phil shows no advertising, sends nothing to pupils, and makes no judgements or predictions about them — every rating and note was written by a person at the school."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "What you can see, if the school gives you access"
+    ],
+    [
+      "p",
+      "A school can link you to your child's record once it has confirmed you are entitled to see it. If it does, you will see:"
+    ],
+    [
+      "li",
+      "Your child's name and the course they are on."
+    ],
+    [
+      "li",
+      "How far through the course they are, and the title of the next session."
+    ],
+    [
+      "li",
+      "Any task they have been asked to do at home."
+    ],
+    [
+      "li",
+      "Their certificate when they finish."
+    ],
+    [
+      "li",
+      "A course report listing the session titles."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "What you cannot see, and why"
+    ],
+    [
+      "p",
+      "You will not see the mentor's session notes, the full session records, your child's own written work, or any safeguarding note."
+    ],
+    [
+      "p",
+      "That is deliberate. Those notes are the school's pastoral record, written by staff for staff, in the same way as any other note a school keeps about supporting a pupil. Mentoring works better when a young person can speak honestly without everything being relayed home that evening, and a mentor writes more usefully when they are not writing for an audience."
+    ],
+    [
+      "p",
+      "This does not shut you out. The school can tell you anything it judges you should know, and you can ask it to. The point is that the school decides what to share with you, as it does with the rest of its pastoral records, rather than Phil publishing it automatically."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "If something raises a concern"
+    ],
+    [
+      "p",
+      "If a mentor records something that raises a safeguarding concern, the school handles it through its own safeguarding procedures. Phil does not alert anyone, contact any authority, or make any decision about it. Phil flags it in the record so the school's own staff can see it, and logs who looked at it."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "Where the information is kept, and for how long"
+    ],
+    [
+      "li",
+      "In the European Union, in Amsterdam, encrypted both in storage and in transit."
+    ],
+    [
+      "li",
+      "For as long as the school's own retention schedule for pastoral records says, and deleted within 90 days if the school stops using Phil."
+    ],
+    [
+      "li",
+      "Shared with no one outside the school except the small number of suppliers Phil needs to run the service, each under a contract. Never sold, never given to advertisers, and never used to train any computer system."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "Your rights"
+    ],
+    [
+      "p",
+      "You and your child have rights over this information: to see it, to have it corrected, and in some circumstances to have it deleted or its use restricted."
+    ],
+    [
+      "p",
+      "Ask the school first. It is the controller and holds the decision. If a request reaches Phil instead, Phil passes it to the school and does not answer it directly. If you are unhappy with how your information has been handled, you can complain to the Information Commissioner's Office at ico.org.uk."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "h1",
+      "Who to contact"
+    ],
+    [
+      "p",
+      "About your child's records, or anything the school decides: your child's school."
+    ],
+    [
+      "p",
+      "About Phil itself: Alexander Socrates, hello@phileducation.co.uk."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "This notice explains Phil's part. Your school's own privacy notice covers everything else it holds about your child."
+    ],
+    [
+      "b",
+      ""
+    ],
+    [
+      "p",
+      "Phil · structured support, real growth."
+    ]
   ]
 }
