@@ -733,35 +733,48 @@ def session_summaries_pdf(enrolment_id, pupil_name, course_title, mentor_name, r
               x, y, max_width, size=9)
     y -= 6 * mm
 
-    page_no = 1
+    # The content flows across pages instead of being measured in advance.
+    #
+    # What this replaced: the height of a session was estimated before drawing
+    # it, counting a flat 6mm for each paragraph and 10mm for each resource
+    # however many lines they actually wrapped to, and then capping the whole
+    # estimate at 150mm. A session with a long check-in and a filled-in toolkit
+    # ran to well over that, so the guard let it start near the foot of the
+    # page, and _wrap then drew it straight off the bottom edge. The words were
+    # in the record and on no page: a mentor reading the sheet silently lost
+    # whatever fell past the margin, which on a safeguarding note is exactly
+    # the text they most needed.
+    page_no = [1]
+    FLOOR = margin + 14 * mm
+
+    def new_page():
+        """Closes the current page and returns the y to carry on drawing at."""
+        _doc_footer(c, w, margin, page_no[0])
+        c.showPage()
+        page_no[0] += 1
+        return _doc_header(c, w, h, margin, "Session summaries",
+                           meta=[("Pupil", pupil_name), ("Course", course_title)])
+
+    def room(yv, space=0):
+        """Starts a new page when there is not space left to draw at yv."""
+        return new_page() if yv - space < FLOOR else yv
+
     if not rows:
         c.setFillColor(MUTED)
         c.setFont("Helvetica-Oblique", 10)
         c.drawString(x, y, "No sessions recorded yet.")
 
     for row in rows:
-        # Each block now carries what happened, the goal, the pupil's own work
-        # and any safeguarding note, so the old 34mm estimate would start a
-        # session near the foot of a page and split it.
-        block = 34 * mm
-        block += 6 * mm * len([p for p in (row["what_happened"] or "").split("\n\n") if p.strip()]) \
-            if "what_happened" in row.keys() else 0
-        block += 10 * mm * len(row["resource_work"] or []) \
-            if "resource_work" in row.keys() else 0
-        block += 8 * mm if ("safeguarding_note" in row.keys()
-                            and (row["safeguarding_note"] or "").strip()) else 0
-        block = min(block, 150 * mm)
-        if y - block < margin + 24 * mm:
-            _doc_footer(c, w, margin, page_no)
-            c.showPage()
-            page_no += 1
-            y = _doc_header(c, w, h, margin, "Session summaries",
-                            meta=[("Pupil", pupil_name), ("Course", course_title)])
+        # Only enough room for the heading and its first couple of lines is
+        # needed now. Everything after it carries over by itself, so this no
+        # longer has to predict how tall the session will be.
+        y = room(y, 30 * mm)
 
         y = _doc_section(c, x, y, f"Session {row['week_number']} \u00b7 {row['week_title']}", max_width)
         c.setFillColor(MUTED)
         c.setFont("Helvetica", 8.5)
         engagement = _rating_word(row["engagement_rating"], ENGAGEMENT_LABELS)
+        y = room(y)
         c.drawString(x, y, f"{uk(row['date'])}    {_recall_or_mood(row)}    "
                            f"Took part: {engagement}"
                            + ("    Safeguarding flagged" if row["safeguarding_flag"] else ""))
@@ -771,8 +784,9 @@ def session_summaries_pdf(enrolment_id, pupil_name, course_title, mentor_name, r
         c.setFillColor(INK)
         summary = (row["mentor_notes"] or "").strip()
         if summary:
-            y = _wrap(c, summary, x, y, max_width, size=10)
+            y = _wrap(c, summary, x, y, max_width, size=10, page_break=new_page, floor=FLOOR)
         else:
+            y = room(y)
             c.setFillColor(MUTED)
             c.setFont("Helvetica-Oblique", 9.5)
             c.drawString(x, y, "No summary written for this session.")
@@ -785,41 +799,48 @@ def session_summaries_pdf(enrolment_id, pupil_name, course_title, mentor_name, r
         for part in [p.strip() for p in happened.split("\n\n") if p.strip()]:
             y -= 1.5 * mm
             c.setFillColor(INK)
-            y = _wrap(c, part, x, y, max_width, size=9.5)
+            y = _wrap(c, part, x, y, max_width, size=9.5, page_break=new_page, floor=FLOOR)
 
         goal = (row["reflection_goal"] or "").strip()
         if goal:
             y -= 2 * mm
+            # Label and first line move together: a "Goal set:" stranded at the
+            # foot of a page reads as a goal nobody bothered to write down.
+            y = room(y, 6 * mm)
             c.setFillColor(TEAL_DARK)
             c.setFont("Helvetica-Bold", 9)
             c.drawString(x, y, "Goal set:")
             c.setFillColor(INK)
-            y = _wrap(c, goal, x + 18 * mm, y, max_width - 18 * mm, size=9.5)
+            y = _wrap(c, goal, x + 18 * mm, y, max_width - 18 * mm, size=9.5, page_break=new_page, floor=FLOOR)
 
         # What the pupil ticked or wrote on their own sheets.
         work = row["resource_work"] if "resource_work" in row.keys() else None
         for name, lines in (work or []):
             y -= 2 * mm
+            y = room(y, 10 * mm)
             c.setFillColor(TEAL_DARK)
             c.setFont("Helvetica-Bold", 9)
             c.drawString(x, y, name)
             y -= 4.5 * mm
             c.setFillColor(INK)
             for line in lines:
-                y = _wrap(c, line, x + 5 * mm, y, max_width - 5 * mm, size=9)
+                y = _wrap(c, line, x + 5 * mm, y, max_width - 5 * mm, size=9, page_break=new_page, floor=FLOOR)
 
         # The flag alone told a reader something was raised but not what.
         note = (row["safeguarding_note"] or "").strip() if "safeguarding_note" in row.keys() else ""
         if note:
             y -= 2 * mm
+            # Of everything on this sheet, this is the line that must never be
+            # the one that falls off the bottom.
+            y = room(y, 6 * mm)
             c.setFillColor(RED)
             c.setFont("Helvetica-Bold", 9)
             c.drawString(x, y, "Safeguarding:")
             c.setFillColor(INK)
-            y = _wrap(c, note, x + 24 * mm, y, max_width - 24 * mm, size=9.5)
+            y = _wrap(c, note, x + 24 * mm, y, max_width - 24 * mm, size=9.5, page_break=new_page, floor=FLOOR)
         y -= 7 * mm
 
-    _doc_footer(c, w, margin, page_no)
+    _doc_footer(c, w, margin, page_no[0])
     c.showPage()
     c.save()
     return path
