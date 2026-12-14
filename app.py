@@ -2880,6 +2880,12 @@ def new_pupil_submit(request):
             (user["establishment_id"], forename, surname, dob)).fetchone()
         if existing:
             name = f"{existing['forename']} {existing['surname']}"
+            # A mentor who already works with this child wants the profile: it
+            # lists the courses they are on. A mentor who does not cannot open
+            # that page, so they go to the one that explains why and offers to
+            # enrol. It carries its own wording, so no flash is attached.
+            if not may_access_pupil(conn, existing["id"], user):
+                return redirect(f"/mentor/pupils/{existing['id']}")
             if existing["status"] != "active":
                 message = (f"{name} is already on Phil, but their profile is archived. "
                            f"Restore it rather than adding them again.")
@@ -2912,6 +2918,9 @@ def pupil_profile(request):
     conn = db.get_conn()
     try:
         if not may_access_pupil(conn, request.params["pupil_id"], user):
+            outside = pupil_outside_list_response(conn, request.params["pupil_id"], user)
+            if outside:
+                return outside
             return Response("Pupil not found", status="404 Not Found")
         pupil = conn.execute("SELECT * FROM pupils WHERE id=?",
                               (request.params["pupil_id"],)).fetchone()
@@ -8714,6 +8723,34 @@ def may_access_pupil(conn, pupil_id, user):
             (pupil_id, user["id"])).fetchone()
         return bool(own)
     return False
+
+
+def pupil_outside_list_response(conn, pupil_id, user):
+    """The page a mentor sees for a pupil at their school who is not theirs.
+
+    Access follows involvement, so a mentor cannot open the record of a child
+    they do not mentor, and that stays true here: this page carries the name
+    and nothing else. No session notes, no courses, no colleague's name.
+
+    What changes is the refusal. "Pupil not found" is untrue about a child who
+    is plainly on the roll, and it was what a member of staff got for trying
+    to add a pupil a colleague had already added: the duplicate check sent
+    them to a profile that was closed to them, so the warning was swallowed
+    and the obvious next step was unreachable. This says what is true and
+    offers the one action that is open to them.
+
+    Returns a Response for that case, or None when the caller should carry on
+    as before: the pupil is genuinely absent, belongs to another school, or
+    this user may see them anyway."""
+    if user["role"] != "mentor":
+        return None
+    pupil = conn.execute(
+        """SELECT id, forename, surname, status FROM pupils
+           WHERE id=? AND establishment_id=?""",
+        (pupil_id, user["establishment_id"])).fetchone()
+    if not pupil:
+        return None
+    return render("pupil_not_on_list.html", user=user, pupil=pupil)
 
 
 def may_access_enrolment(conn, enrolment_id, user):

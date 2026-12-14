@@ -1,0 +1,27 @@
+{# Shown when a pupil exists at this school but the signed-in mentor is not
+   mentoring them. The old behaviour was a bare 404, which told a member of
+   staff that a child they had just typed the details of did not exist, and
+   left them no way forward. Access still follows involvement: this page
+   carries the pupil's name and nothing else about them. No session records,
+   no courses, no mentor names. #}
+{% extends "base.html" %}
+{% from "_icons.html" import icon_user %}
+{% block title %}{{ pupil.forename }} {{ pupil.surname }} - Phil{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block content %}
+<div class="card card-center">
+  <div class="icon-badge" style="background:var(--amber-light);">{{ icon_user(color='var(--amber-dark)') }}</div>
+  <h1>{{ pupil.forename }} {{ pupil.surname }} is already on Phil</h1>
+  {% if pupil.status == 'active' %}
+  <p class="muted">They are on your school's roll, but they are not on your mentoring list, so their record is not open to you. Enrolling them on a course adds them to your list and starts the work.</p>
+  <a class="btn btn-primary btn-block" href="/mentor/enrol/{{ pupil.id }}">Enrol {{ pupil.forename }} on a course</a>
+  {% else %}
+  <p class="muted">Their profile is archived, so they are not currently being mentored by anyone. Their records are kept and nothing has been deleted. Restore the profile to enrol them on a course.</p>
+  <form method="post" action="/mentor/pupils/{{ pupil.id }}/reactivate">
+    <button class="btn btn-primary btn-block" type="submit">Restore {{ pupil.forename }}'s profile</button>
+  </form>
+  {% endif %}
+  <p class="muted" style="font-size:13px; margin-top:18px;">If this is not the right child, check the date of birth with your office before adding them again. Two profiles for one pupil split their history in half.</p>
+  <a class="btn btn-ghost btn-block" href="/mentor/pupils">Back to my pupils</a>
+</div>
+{% endblock %}
