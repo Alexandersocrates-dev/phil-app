@@ -498,6 +498,44 @@ def assign_resources_to_lines(week, items):
     return out
 
 
+TEACH_STEP = "teach"
+
+
+def merge_teaching_step(groups):
+    """Fold Input and Activity into one step, numbered straight through.
+
+    They were a teaching half and a doing half, and mentors crossed between
+    them constantly: explaining runs into the sheet and the sheet prompts more
+    explaining. The two note boxes were getting the same answer written twice,
+    which is a sign the split was in the plan and not in the room.
+
+    Numbering is redone across the join, because left alone the merged step
+    reads 1,2,3,4,1,2,3,4 and looks like the page has repeated itself.
+
+    The original "input" and "activity" groups stay where they are. The staff
+    write-up in the final session still shows them separately, and so do the
+    records saved before this change."""
+    merged = {"lines": [], "leftover": []}
+    number = 0
+    for step in ("input", "activity"):
+        group = groups.get(step) or {"lines": [], "leftover": []}
+        for line in group["lines"]:
+            text = line["text"]
+            body = text.lstrip()
+            head = body.split(".", 1)
+            # Only a line that already carries its own number is renumbered.
+            # A plain sentence ("Explain that triggers are personal.") splits
+            # on its full stop too, so the digit test is what tells them apart.
+            if len(head) == 2 and head[0].isdigit():
+                number += 1
+                indent = text[:len(text) - len(body)]
+                text = "%s%d.%s" % (indent, number, head[1])
+            merged["lines"].append({"text": text, "resources": line["resources"]})
+        merged["leftover"].extend(group["leftover"])
+    groups[TEACH_STEP] = merged
+    return groups
+
+
 def resource_slug(name):
     """A stable key for a resource, so entries survive a rename of the display
     text. Deliberately not the display name."""
@@ -3889,6 +3927,7 @@ def session_form(request):
             for item in group:
                 item["_step"] = step
         week["resource_lines"] = assign_resources_to_lines(week, week["resource_items"])
+        merge_teaching_step(week["resource_lines"])
         move_earlier_to_comparison(week)
     prev_record = completed_records[-1] if completed_records else None
     # Last week's sheets were shown in full above this session's first step,
@@ -4101,10 +4140,13 @@ def session_submit(request):
                 ("Summary and next steps", next_session_note),
             ]
         else:
+            # One box since Input and Activity became one step. activity_note
+            # is still read and still appended when something sends it, so a
+            # tab left open on the old form cannot lose what the mentor typed.
             sections = [
                 ("Check-in", checkin_note),
-                ("Input", input_note),
-                ("Activity", activity_note),
+                ("Teaching and activity",
+                 "\n\n".join(p for p in (input_note, activity_note) if p)),
             ]
         what_happened = "\n\n".join(f"{label}: {text}" for label, text in sections if text)
 
@@ -7999,6 +8041,7 @@ def session_record_edit(request):
         for item in group:
             item["_step"] = step
     week["resource_lines"] = assign_resources_to_lines(week, week["resource_items"])
+    merge_teaching_step(week["resource_lines"])
 
     # what_happened was written as "Check-in: ... / Input: ... / Activity: ...",
     # a format this app controls, so it can be split back into the three fields
@@ -8006,6 +8049,14 @@ def session_record_edit(request):
     draft = _split_what_happened(record["what_happened"])
     draft["reflect_note"] = record["reflection_goal"] or draft.get("reflect_note", "")
     draft["next_session_note"] = record["mentor_notes"] or draft.get("next_session_note", "")
+    # A pupil session written before Input and Activity merged has both. Join
+    # them rather than drop one: the mentor sees everything they wrote, and
+    # saving puts it back under the single label. The staff write-up keeps its
+    # five separate boxes and is left exactly as it was.
+    if not week.get("staff_only") and draft.get("activity_note"):
+        draft["input_note"] = "\n\n".join(
+            p for p in (draft.get("input_note"), draft["activity_note"]) if p)
+        draft["activity_note"] = ""
 
     conn3 = db.get_conn()
     try:
@@ -8035,6 +8086,7 @@ def _split_what_happened(text):
            "reflect_note": "", "next_session_note": ""}
     labels = [("Check-in:", "checkin_note"), ("Input:", "input_note"),
               ("Activity:", "activity_note"),
+              ("Teaching and activity:", "input_note"),
               ("Starting point and reason for referral:", "checkin_note"),
               ("What was worked on:", "input_note"),
               ("What worked:", "activity_note"),
@@ -8097,17 +8149,20 @@ def session_record_edit_submit(request):
         staff_week = conn.execute("SELECT staff_only, week_number FROM weeks WHERE id=?",
                                   (record["week_id"],)).fetchone()
         if staff_week and staff_week["staff_only"]:
-            note_fields = (("Starting point and reason for referral", "checkin_note"),
-                           ("What was worked on", "input_note"),
-                           ("What worked", "activity_note"),
-                           ("If it happens again", "reflect_note"),
-                           ("Summary and next steps", "next_session_note"))
+            note_fields = (("Starting point and reason for referral", ("checkin_note",)),
+                           ("What was worked on", ("input_note",)),
+                           ("What worked", ("activity_note",)),
+                           ("If it happens again", ("reflect_note",)),
+                           ("Summary and next steps", ("next_session_note",)))
         else:
-            note_fields = (("Check-in", "checkin_note"), ("Input", "input_note"),
-                           ("Activity", "activity_note"))
+            # One label over both boxes: the pupil session merged them, and an
+            # older record being edited still arrives carrying the two.
+            note_fields = (("Check-in", ("checkin_note",)),
+                           ("Teaching and activity", ("input_note", "activity_note")))
         parts = []
-        for label, field in note_fields:
-            value = request.field(field, "").strip()
+        for label, fields in note_fields:
+            value = "\n\n".join(
+                v for v in (request.field(f, "").strip() for f in fields) if v)
             if value:
                 parts.append(f"{label}: {value}")
         save_resource_entries(conn, record["enrolment_id"], record["week_id"],

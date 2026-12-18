@@ -278,33 +278,51 @@
 </div>
 {% endif %}
 
-{% if week.lookfor %}
-{# Grey-blue read as inert, which is wrong for the one line telling a mentor
-   what tends to go wrong in this session. Amber, because it asks for attention
-   without being an alarm — coral and red already mean safeguarding here. #}
-<div class="note-panel note-panel--watch">
-  <div class="note-panel-head">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-    <span>Watch for</span>
+</div>
+
+{# What to watch for, what to print and the take-home were three blocks in
+   three places, read at three different moments. They are all the same kind
+   of thing: what a mentor needs to know before they start. One list, in the
+   order the session uses them. Amber because it asks for attention without
+   being an alarm — red means safeguarding here, and a refusal. #}
+{% set to_print = (week.resource_items or [])|selectattr('print_first')|list %}
+{% set has_home = week.home_activity and not week.staff_only %}
+{% if week.lookfor or to_print or has_home or not week.staff_only %}
+<div class="sess-tips">
+  <div class="sess-tips-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2Z"/><path d="M9 22h6"/></svg>
+    <span>Tips for delivering your session today</span>
   </div>
-  <p class="note-panel-body">{{ week.lookfor|sentence }}</p>
+  <ul class="sess-tips-list">
+    {# First, because it governs how the rest of the page is read. Mentors
+       were working through the numbered steps as lines to deliver. The staff
+       write-up is left out: there is no pupil in it. #}
+    {% if not week.staff_only %}
+    <li><strong>It&rsquo;s a guide, not a script.</strong> Put it in your own words &mdash; you know this pupil and we don&rsquo;t. What matters is getting to the session goal above, and the resources are there to help them get there.</li>
+    {% endif %}
+    {% if to_print %}
+    <li><strong>Print first.</strong> {% for item in to_print %}{{ item.name }}{% if not loop.last %}, {% endif %}{% endfor %}.
+      {% if to_print|length == 1 %}This one gets{% else %}These get{% endif %} sorted by hand, so
+      {% if to_print|length == 1 %}it{% else %}they{% endif %} can&rsquo;t be used on screen.</li>
+    {% endif %}
+    {% if week.lookfor %}
+    <li><strong>Watch for.</strong> {{ week.lookfor|sentence }}</li>
+    {% endif %}
+    {% if has_home %}
+    <li><strong>For home.</strong>
+      {% for line in week.home_activity.split('\n') %}{% if line.strip() %}{{ line }} {% endif %}{% endfor %}
+      <span class="sess-tips-sub">Send it with the family link on
+        {%- if enrolment.pupil_id %} <a href="/mentor/pupils/{{ enrolment.pupil_id }}">{{ enrolment.forename }}&rsquo;s profile</a>{% else %} the pupil&rsquo;s profile{% endif %}:
+        press <strong>Get the family link</strong>, then send the link home however your school already contacts families. One link covers the whole course, so it only needs sending once.</span>
+    </li>
+    {% endif %}
+  </ul>
 </div>
 {% endif %}
-</div>
 
 {% if week.resources %}
 {# Cards that get sorted or dealt cannot be used on a screen. Saying so at the
    top means a mentor finds out before the session, not during it. #}
-{% set to_print = week.resource_items|selectattr('print_first')|list %}
-{% if to_print %}
-<div class="print-first-note">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>
-  <span><strong>Print before this session:</strong>
-    {% for item in to_print %}{{ item.name }}{% if not loop.last %}, {% endif %}{% endfor %}.
-    {% if to_print|length == 1 %}This one gets{% else %}These get{% endif %} sorted by hand, so
-    {% if to_print|length == 1 %}it{% else %}they{% endif %} can&rsquo;t be used on screen.</span>
-</div>
-{% endif %}
 <div style="margin:0 0 14px 32px;">
 <p style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 6px;">{% if week.staff_only %}The plan you&rsquo;re filling in <span style="font-weight:400;text-transform:none;letter-spacing:0;">&middot; the same sheet the pupil has been working towards</span>{% else %}Resources for this session <span style="font-weight:400;text-transform:none;letter-spacing:0;">&middot; each one appears at the step where you use it</span>{% endif %}</p>
 <div class="res-row">
@@ -453,13 +471,71 @@
 </div>
 </div>
 
+{# The staff write-up keeps Input and Activity apart: "what was worked on"
+   and "what worked" are different answers, and the support plan is built
+   from both. A pupil session is one block, because the explaining and the
+   sheet happen in the same breath and the two boxes kept collecting the
+   same sentence twice. #}
+{% if week.staff_only %}
 <div class="step-block">
 <div class="step-num">2</div>
 <div class="step-body">
-<h5 class="step-head">{% if week.staff_only %}Triggers and early signs{% else %}Input{% endif %} <span class="step-time">{% if week.timing %}&middot; {{ week.timing.input }} min{% endif %}</span></h5>
+<h5 class="step-head">Triggers and early signs <span class="step-time">{% if week.timing %}&middot; {{ week.timing.input }} min{% endif %}</span></h5>
 {% for ln in week.resource_lines['input'].lines %}<p class="step-line{% if not ln.text.strip()[0].isdigit() %} step-line--plain{% endif %}">{{ ln.text }}</p>
 {% for item in ln.resources %}{{ resource_card(item) }}{% endfor %}{% endfor %}
 {% for item in week.resource_lines['input'].leftover %}{{ resource_card(item) }}{% endfor %}
+<textarea class="note-field" name="input_note" data-field="input_note" oninput="{{ '' if editing_record else 'noteFieldChanged(this)' }}" rows="2" placeholder="What sets the pupil off, and the first sign a teacher would notice&hellip;">{{ draft.input_note if draft and draft.input_note else '' }}</textarea>
+<div class="field-save-hint"></div>
+</div>
+</div>
+
+<div class="step-block">
+<div class="step-num">3</div>
+<div class="step-body">
+<h5 class="step-head">What works <span class="step-time">{% if week.timing %}&middot; {{ week.timing.activity }} min{% endif %}</span></h5>
+{% for ln in week.resource_lines['activity'].lines %}<p class="step-line{% if not ln.text.strip()[0].isdigit() %} step-line--plain{% endif %}">{{ ln.text }}</p>
+{% for item in ln.resources %}{{ resource_card(item) }}{% endfor %}{% endfor %}
+{% for item in week.resource_lines['activity'].leftover %}{{ resource_card(item) }}{% endfor %}
+<textarea class="note-field" name="activity_note" data-field="activity_note" oninput="{{ '' if editing_record else 'noteFieldChanged(this)' }}" rows="2" placeholder="The strategy that worked, specific enough for someone else to copy&hellip;">{{ draft.activity_note if draft and draft.activity_note else '' }}</textarea>
+<div class="field-save-hint"></div>
+</div>
+</div>
+
+<div class="step-block">
+<div class="step-num">4</div>
+<div class="step-body">
+<h5 class="step-head">{% if week.staff_only %}If it escalates{% else %}Reflect{% endif %} <span class="step-time">{% if week.timing %}&middot; {{ week.timing.reflect }} min{% endif %}</span></h5>
+{% for ln in week.resource_lines['reflect'].lines %}<p class="step-line{% if not ln.text.strip()[0].isdigit() %} step-line--plain{% endif %}">{{ ln.text }}</p>
+{% for item in ln.resources %}{{ resource_card(item) }}{% endfor %}{% endfor %}
+{% for item in week.resource_lines['reflect'].leftover %}{{ resource_card(item) }}{% endfor %}
+<textarea class="note-field" name="reflect_note" data-field="reflect_note" oninput="{{ '' if editing_record else 'noteFieldChanged(this)' }}" rows="2" placeholder="{% if week.staff_only %}What to do if it happens anyway, and what not to do&hellip;{% else %}Notes on the pupil&rsquo;s answer&hellip;{% endif %}">{{ draft.reflect_note if draft and draft.reflect_note else '' }}</textarea>
+<div class="field-save-hint"></div>
+</div>
+</div>
+
+<div class="step-block">
+<div class="step-num">5</div>
+<div class="step-body">
+<h5 class="step-head">Who does what <span class="step-time">{% if week.timing %}&middot; {{ week.timing.home }} min{% endif %}</span></h5>
+{% if week.home_activity %}
+<div style="background:var(--teal-light);border-radius:10px;padding:9px 11px;margin-bottom:8px;">
+{% for line in week.home_activity.split('\n') %}{% if line.strip() %}<p class="step-line{% if not line.strip()[0].isdigit() %} step-line--plain{% endif %}" style="color:var(--teal-darker);font-size:14px;">{{ line }}</p>{% endif %}{% endfor %}
+</div>
+{% endif %}
+{% for item in week.resource_steps['home'] %}{{ resource_card(item) }}{% endfor %}
+</div>
+</div>
+
+{% else %}
+<div class="step-block">
+<div class="step-num">2</div>
+<div class="step-body">
+<h5 class="step-head">Teaching and activity <span class="step-time">{% if week.timing %}&middot; {{ (week.timing.input|default(0)) + (week.timing.activity|default(0)) }} min{% endif %}</span></h5>
+{# Numbered straight through by merge_teaching_step, so the join does not
+   restart at 1 halfway down the step. #}
+{% for ln in week.resource_lines['teach'].lines %}<p class="step-line{% if not ln.text.strip()[0].isdigit() %} step-line--plain{% endif %}">{{ ln.text }}</p>
+{% for item in ln.resources %}{{ resource_card(item) }}{% endfor %}{% endfor %}
+{% for item in week.resource_lines['teach'].leftover %}{{ resource_card(item) }}{% endfor %}
 {# The final session opens by recapping the whole course, and asks the mentor to
    remind the pupil what they chose weeks ago. Without this the recap is done
    from memory, or the pupil is asked to remember a decision from a month ago. #}
@@ -495,25 +571,13 @@
   </div>
 </details>
 {% endif %}
-<textarea class="note-field" name="input_note" data-field="input_note" oninput="{{ '' if editing_record else 'noteFieldChanged(this)' }}" rows="2" placeholder="{% if week.staff_only %}What sets the pupil off, and the first sign a teacher would notice&hellip;{% elif week.resource_lines and week.resource_lines['input'].lines|selectattr('resources')|list %}Anything the sheet doesn&rsquo;t capture &mdash; how the pupil answered, what surprised you&hellip;{% else %}Notes on the pupil&rsquo;s thoughts&hellip;{% endif %}">{{ draft.input_note if draft and draft.input_note else '' }}</textarea>
+<textarea class="note-field" name="input_note" data-field="input_note" oninput="{{ '' if editing_record else 'noteFieldChanged(this)' }}" rows="3" placeholder="{% if week.resource_lines and week.resource_lines['teach'].lines|selectattr('resources')|list %}Anything the sheets don&rsquo;t capture &mdash; how the pupil answered, what surprised you&hellip;{% else %}Notes on how it went &mdash; what the pupil said, and how the activity landed&hellip;{% endif %}">{{ draft.input_note if draft and draft.input_note else '' }}</textarea>
 <div class="field-save-hint"></div>
 </div>
 </div>
 
 <div class="step-block">
 <div class="step-num">3</div>
-<div class="step-body">
-<h5 class="step-head">{% if week.staff_only %}What works{% else %}Activity{% endif %} <span class="step-time">{% if week.timing %}&middot; {{ week.timing.activity }} min{% endif %}</span></h5>
-{% for ln in week.resource_lines['activity'].lines %}<p class="step-line{% if not ln.text.strip()[0].isdigit() %} step-line--plain{% endif %}">{{ ln.text }}</p>
-{% for item in ln.resources %}{{ resource_card(item) }}{% endfor %}{% endfor %}
-{% for item in week.resource_lines['activity'].leftover %}{{ resource_card(item) }}{% endfor %}
-<textarea class="note-field" name="activity_note" data-field="activity_note" oninput="{{ '' if editing_record else 'noteFieldChanged(this)' }}" rows="2" placeholder="{% if week.staff_only %}The strategy that worked, specific enough for someone else to copy&hellip;{% else %}Notes on how the activity went&hellip;{% endif %}">{{ draft.activity_note if draft and draft.activity_note else '' }}</textarea>
-<div class="field-save-hint"></div>
-</div>
-</div>
-
-<div class="step-block">
-<div class="step-num">4</div>
 <div class="step-body">
 <h5 class="step-head">{% if week.staff_only %}If it escalates{% else %}Reflect{% endif %} <span class="step-time">{% if week.timing %}&middot; {{ week.timing.reflect }} min{% endif %}</span></h5>
 {% for ln in week.resource_lines['reflect'].lines %}<p class="step-line{% if not ln.text.strip()[0].isdigit() %} step-line--plain{% endif %}">{{ ln.text }}</p>
@@ -524,24 +588,21 @@
 </div>
 </div>
 
-<div class="step-block">
-<div class="step-num">5</div>
-<div class="step-body">
-<h5 class="step-head">{% if week.staff_only %}Who does what{% else %}For home &mdash; note for the parent or carer{% endif %} <span class="step-time">{% if week.timing %}&middot; {{ week.timing.home }} min{% endif %}</span></h5>
-{% if week.home_activity %}
-<div style="background:var(--teal-light);border-radius:10px;padding:9px 11px;margin-bottom:8px;">
-{% for line in week.home_activity.split('\n') %}{% if line.strip() %}<p class="step-line{% if not line.strip()[0].isdigit() %} step-line--plain{% endif %}" style="color:var(--teal-darker);font-size:14px;">{{ line }}</p>{% endif %}{% endfor %}
+{# The session with the pupil ends at step 3. Nothing on the page said so, so
+   a child could be sat waiting while the mentor wrote the summary about them.
+   Inside the pupil branch only: the staff write-up has no pupil in it at all,
+   and step 4 there is a different step. #}
+<div class="steps-divider">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+  <span><strong>Step 4 is for staff only.</strong> The session with {{ enrolment.forename }} ends here, and they do not need to be present for it &mdash; they can head back to class. Write the summary on your own.</span>
 </div>
 {% endif %}
-{% for item in week.resource_steps['home'] %}{{ resource_card(item) }}{% endfor %}
-</div>
-</div>
 
 {# Notes for the next session were tucked inside the home task, so they read as
    part of it rather than as a step of their own. They're the last thing a
    mentor does, and the first thing they see next week. #}
 <div class="step-block">
-<div class="step-num">6</div>
+<div class="step-num">{{ 6 if week.staff_only else 4 }}</div>
 <div class="step-body">
 <h5 class="step-head">{% if week.staff_only %}Summary for this course{% else %}Summary for this session{% endif %}</h5>
 <textarea class="note-field" name="next_session_note" data-field="next_session_note" oninput="{{ '' if editing_record else 'noteFieldChanged(this)' }}" rows="2" placeholder="{% if week.staff_only %}What happens next, who is doing it, and when you&rsquo;ll review&hellip;{% else %}What happened, what changed, and what to pick up next time&hellip;{% endif %}">{{ draft.next_session_note if draft and draft.next_session_note else '' }}</textarea>
@@ -773,11 +834,6 @@ for (var i = 0; i < group.length; i++) {
 /* A card that has to exist on paper. Amber, because it is something to do
    before the session rather than a warning. */
 .res-tag--print{color:#412402; background:var(--amber-light);}
-.print-first-note{display:flex; align-items:flex-start; background:var(--amber-light);
-  border-left:4px solid var(--amber-dark); border-radius:0 10px 10px 0;
-  padding:10px 14px; margin:0 0 12px; font-size:13px; line-height:1.5; color:#412402;}
-.print-first-note svg{width:16px; height:16px; flex-shrink:0; margin:2px 10px 0 0;
-  color:var(--amber-dark);}
 
 .res-tag{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--amber-dark);background:var(--amber-light);border-radius:20px;padding:2px 7px;white-space:nowrap;}
 .res-tag--screen{color:var(--teal-darker);background:var(--teal-light);}
@@ -815,13 +871,39 @@ for (var i = 0; i < group.length; i++) {
   line-height:1.25; letter-spacing:-.02em; color:var(--navy); margin:0;}
 .sess-head-sub{font-size:12.5px; line-height:1.5; color:var(--muted); margin:4px 0 0;}
 
-.sess-goal{border-left:3px solid var(--teal-dark); background:#F4FAF7;
-  border-radius:0 10px 10px 0; padding:11px 16px; margin:0 0 14px;}
-.sess-goal-head{display:flex;align-items:center;margin-bottom:3px;color:var(--teal-darker);}
-.sess-goal-head svg{width:16px;height:16px;flex-shrink:0;margin-right:8px;}
-.sess-goal-head span{font-size:11.5px;font-weight:800;letter-spacing:.07em;
+/* The goal was supporting text and read as furniture: a mentor scanning the
+   page saw four tinted blocks of the same weight and started at the first
+   instruction instead. It is the one line that says what the next half hour
+   is for, so it is now the largest text on the page above the steps. Still
+   not a dark slab — the size and the bar do the work, and the page keeps
+   opening on cream. */
+.sess-goal{border-left:5px solid var(--teal-dark); background:#EDF7F2;
+  border-radius:0 12px 12px 0; padding:16px 20px; margin:0 0 16px;}
+.sess-goal-head{display:flex;align-items:center;margin-bottom:7px;color:var(--teal-darker);}
+.sess-goal-head svg{width:17px;height:17px;flex-shrink:0;margin-right:8px;}
+.sess-goal-head span{font-size:12px;font-weight:800;letter-spacing:.08em;
   text-transform:uppercase;}
-.sess-goal p{font-size:14.5px;font-weight:500;color:var(--ink);line-height:1.55;margin:0;}
+.sess-goal p{font-size:19px;font-weight:600;color:var(--teal-darker);
+  line-height:1.45;margin:0;letter-spacing:-.01em;}
+@media (max-width:600px){.sess-goal p{font-size:17px;}}
+
+/* One list for everything a mentor needs before they start: what to print,
+   what tends to go wrong, and what goes home. Amber asks for attention
+   without being an alarm; red on this page means safeguarding, or a session
+   that did not happen. */
+.sess-tips{background:#FDF6EA; border-left:4px solid var(--amber-dark);
+  border-radius:0 12px 12px 0; padding:13px 18px; margin:0 0 16px;}
+.sess-tips-head{display:flex; align-items:center; margin-bottom:8px; color:var(--amber-dark);}
+.sess-tips-head svg{width:16px; height:16px; flex-shrink:0; margin-right:8px;}
+.sess-tips-head span{font-size:11.5px; font-weight:800; letter-spacing:.06em;
+  text-transform:uppercase;}
+.sess-tips-list{margin:0; padding:0 0 0 18px; list-style:disc;}
+.sess-tips-list li{font-size:14px; line-height:1.55; color:#412402; margin:0 0 7px;}
+.sess-tips-list li:last-child{margin-bottom:0;}
+.sess-tips-list li::marker{color:var(--amber-dark);}
+.sess-tips-list strong{font-weight:700;}
+.sess-tips-sub{display:block; font-size:13px; line-height:1.5; margin-top:3px; opacity:.85;}
+.sess-tips-sub a{color:#412402; font-weight:600;}
 .res-figure-wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
 .res-figure{width:132px;height:auto;flex-shrink:0;}
 .res-figure circle, .res-figure rect{fill:#F3F2EC;stroke:var(--border);stroke-width:1.5;}
@@ -935,21 +1017,20 @@ for (var i = 0; i < group.length; i++) {
 
 /* What tends to go wrong here: attention, so amber. Not coral or red — those
    mean safeguarding on this page and must not be diluted. */
-.note-panel--watch{background:#FDF6EA; border-left-color:var(--amber-dark);}
-.note-panel--watch .note-panel-head{color:var(--amber-dark);}
-.note-panel--watch .note-panel-body{color:#412402;}
 
 .step-line{font-size:14px; color:var(--ink); line-height:1.55; margin:0 0 5px;
   padding-left:20px; text-indent:-20px;}
 .step-line--plain{padding-left:0; text-indent:0;}
 
-/* Deliberately not coral or red: those mean safeguarding on this page and must
-   not be diluted. A refusal is a fact about the session, not an alarm. */
-.refusal-bar{border:1px solid var(--border); border-radius:10px; padding:14px 16px;
-  margin:0 0 18px; background:#fff;}
+/* Red, by request, so the control reads as serious before it is reached and
+   not only once it is ticked. It is still told apart from safeguarding by
+   shape rather than hue: safeguarding is a filled block, this is an outline
+   with red text, and ticking it fills the bar below. */
+.refusal-bar{border:1px solid var(--red); border-left:4px solid var(--red);
+  border-radius:10px; padding:14px 16px; margin:0 0 18px; background:#fff;}
 .refusal-tick{display:flex; gap:10px; align-items:center; font-weight:700;
-  font-size:15px; color:var(--ink); cursor:pointer;}
-.refusal-tick input{width:auto; display:inline-block; margin:0;}
+  font-size:15px; color:var(--red); cursor:pointer;}
+.refusal-tick input{width:auto; display:inline-block; margin:0; accent-color:var(--red);}
 .refusal-bar > p{font-size:13px; color:var(--muted); line-height:1.5; margin:6px 0 0;}
 /* Revealed only once the box is ticked, so it separates from the line above. */
 .refusal-bar #refusalNote{margin:12px 0 0;}
@@ -968,7 +1049,22 @@ for (var i = 0; i < group.length; i++) {
   white-space:nowrap;}
 /* Opened from that bar, the plan reads clearly but is plainly not in play. */
 .is-refused .step-block{opacity:.45; background:#fafaf8;}
-.refusal-bar.is-on{border-left:4px solid var(--red);}
+.is-refused .steps-divider{opacity:.45;}
+
+/* Between the last step with the pupil in the room and the write-up that
+   follows it. Amber, and bordered all round rather than tinted: grey read as
+   a footnote and was missed, and this is the line that stops a child sitting
+   there while a mentor types about them. Not red — that means safeguarding
+   on this page, and a session that did not happen. */
+.steps-divider{display:flex; align-items:flex-start; gap:11px;
+  background:var(--amber-light); border:1.5px solid var(--amber-fill);
+  border-left:5px solid var(--amber-dark); border-radius:0 10px 10px 0;
+  padding:13px 16px; margin:0 0 16px; font-size:14px; line-height:1.55;
+  color:#412402;}
+.steps-divider svg{width:19px; height:19px; flex-shrink:0; margin-top:1px;
+  color:var(--amber-fill);}
+.steps-divider strong{font-weight:800; color:var(--amber-dark);}
+.refusal-bar.is-on{background:var(--red-light); border-left-width:4px;}
 .step-line:last-child{margin-bottom:6px;}
 /* Five steps separated by a hairline read as one long column: a mentor working
    through a session, looking at a pupil rather than the screen, had no way of
